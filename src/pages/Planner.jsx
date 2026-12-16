@@ -2,6 +2,7 @@ import React from "react";
 import ScheduleForm from "../Components/ScheduleForm";
 import TaskList from "../Components/TaskList";
 import useLocalStorage from "../utils/useLocalStorage";
+import { toast } from "sonner";
 
 export default function Planner() {
   const [tasks, setTasks] = useLocalStorage("planner_tasks", []);
@@ -22,7 +23,7 @@ export default function Planner() {
     logs.push({ subject: t.subject, minutes: t.minutes, date: t.date });
     localStorage.setItem("task_logs", JSON.stringify(logs));
     removeTask(idx);
-    alert("Logged for analytics!");
+    toast.success("Logged for analytics!");
   }
 
   return (

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
+import { toast } from "sonner";
 
 export default function ScheduleForm({ addTask }) {
   const [subject, setSubject] = useState("");
@@ -11,6 +12,7 @@ export default function ScheduleForm({ addTask }) {
     e.preventDefault();
     if (!subject.trim()) {
       setSubjectError("Please add a subject before scheduling.");
+      toast.error("Please add a subject before scheduling.");
       return;
     }
     setSubjectError("");

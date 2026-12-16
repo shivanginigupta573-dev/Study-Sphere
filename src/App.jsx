@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
+import { Toaster } from "sonner";
 import Home from "./pages/Home";
 import Planner from "./pages/Planner";
 import Dashboard from "./pages/Dashboard";
@@ -114,6 +115,7 @@ function App() {
           {/* <Footer /> */}
         </main>
       </div>
+      <Toaster richColors position="top-right" />
       <Footer/>
     </div>
   );
