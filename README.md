@@ -1,28 +1,109 @@
-
-
 ![Stars](https://img.shields.io/github/stars/shivanginigupta573-dev/Study-Sphere?style=for-the-badge)
 ![Contributors](https://img.shields.io/github/contributors/shivanginigupta573-dev/Study-Sphere?style=for-the-badge)
 
-# If ⭐ you find this project useful, consider starring the repository!
-
 # StudySphere
+
+**Plan. Focus. Grow.**
 
 StudySphere is a modern student productivity and learning platform designed to help students stay organized, consistent, and focused throughout their academic journey.
 
-The platform combines productivity tracking, study management, and visual analytics to create a smoother and more motivating learning experience for students.
+It combines study planning, focus sessions, productivity tracking, and visual analytics to help students build better study habits.
 
----
+## Live Demo
+
+[Visit StudySphere](https://study-sphere-sooty.vercel.app/)
+
+## Screenshots
+
+### Home Dashboard
+![StudySphere Dashboard](dashboard.png)
+
+### Focus Timer
+![Focus Timer](focus.png)
+
+### Progress Dashboard
+![Progress Tracking](progress.png)
+
+### Goals
+![Study Goals](goals.png)
 
 ## Features
 
-- Study planning and organization
+- Study planning and daily task organization
+- Focus timer for distraction-free study sessions
 - Productivity tracking
 - Learning consistency heatmap
-- Clean and modern UI
-- Responsive design
-- Fast performance using Vite + React
+- Study progress and analytics
+- Goal management
+- Responsive and modern user interface
 
----
+## Tech Stack
+
+- React
+- Vite
+- JavaScript
+- HTML and CSS
+- ESLint
+
+## Project Structure
+
+```text
+Study-Sphere/
+├── public/
+├── src/
+├── dashboard.png
+├── focus.png
+├── progress.png
+├── goals.png
+├── README.md
+├── package.json
+└── vite.config.js
+```
+
+## Installation and Setup
+
+### Prerequisites
+
+Install the following before running the project:
+
+- [Node.js](https://nodejs.org/)
+- npm (included with Node.js)
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/shivanginigupta573-dev/Study-Sphere.git
+```
+
+### 2. Navigate to the project folder
+
+```bash
+cd Study-Sphere
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+Open the local URL displayed in your terminal to access the application.
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm run build` | Builds the application for production |
+| `npm run lint` | Checks the code using ESLint |
+| `npm run preview` | Previews the production build |
 
 ## Future Goals
 
@@ -33,87 +114,16 @@ The platform combines productivity tracking, study management, and visual analyt
 - Personalized dashboards
 - Collaboration and group study features
 
----
+## Vision
 
-## Tech Stack
+StudySphere aims to become a collaborative platform where students can manage productivity, build better study habits, and learn more effectively together.
 
-- React
-- Vite
-- JavaScript
-- HTML/CSS
-- ESLint
-
----
-
-##  Project Structure
-
-```bash
-Study-Sphere/
-├── public/
-├── src/
-├── README.md
-├── package.json
-└── vite.config.js
-```
-
----
-
-##  Installation & Setup
-
-### Clone the repository
-
-```bash
-git clone https://github.com/shivanginigupta573-dev/Study-Sphere.git
-```
-
-### Navigate to the project folder
-
-```bash
-cd Study-Sphere
-```
-
-### Install dependencies
-
-```bash
-npm install
-```
-
-### Start the development server
-
-```bash
-npm run dev
-```
-
----
-
-##  Contributing
-
-Contributions are welcome!
-
-If you'd like to contribute:
-
-1. Fork the repository
-2. Create a new branch
-3. Make your changes
-4. Submit a pull request
-
-Beginner-friendly issues will be labeled with:
-
-- `good first issue`
-- `enhancement`
-- `frontend`
-
----
-
-##  Vision
-
-StudySphere aims to become a collaborative platform where students can not only manage productivity but also build better study habits and learn more effectively together.
-
----
-**[🔗 View Live Demo](https://study-sphere-sooty.vercel.app/)**
-
-##  Author
+## Author
 
 **Shivangini Gupta**
 
-GitHub: https://github.com/shivanginigupta573-dev
+GitHub: [shivanginigupta573-dev](https://github.com/shivanginigupta573-dev)
+
+---
+
+If you find this project useful, consider giving it a ⭐!
