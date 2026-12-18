@@ -173,6 +173,39 @@ test("calculateProgress caps percentage at 100 while retaining actual value", ()
   });
 });
 
+test("heatmapValues, weeklyHours, and thisWeekStats record actual completion date rather than scheduledDate", () => {
+  const logs = [
+    {
+      taskId: "task-delayed",
+      subject: "DSA",
+      minutes: 45,
+      date: "2026-12-18",
+      scheduledDate: "2026-12-15",
+    },
+  ];
+
+  const heat = heatmapValues(logs, END_DATE);
+  const dec18 = heat.find((entry) => entry.date === "2026-12-18");
+  const dec15 = heat.find((entry) => entry.date === "2026-12-15");
+  assert.deepEqual(dec18, { date: "2026-12-18", count: 3 });
+  assert.deepEqual(dec15, { date: "2026-12-15", count: 0 });
+
+  const weekly = weeklyHours(logs, END_DATE);
+  assert.deepEqual(
+    weekly.find((entry) => entry.date === "2026-12-18"),
+    { date: "2026-12-18", hours: 0.75 }
+  );
+  assert.deepEqual(
+    weekly.find((entry) => entry.date === "2026-12-15"),
+    { date: "2026-12-15", hours: 0 }
+  );
+
+  const stats = thisWeekStats(logs, END_DATE);
+  assert.equal(stats.totalMinutes, 45);
+  assert.equal(stats.activeDays, 1);
+  assert.equal(stats.completedSessions, 1);
+});
+
 test("formatStudyDuration formats edge cases consistently", () => {
   assert.equal(formatStudyDuration(0), "0m");
   assert.equal(formatStudyDuration(45), "45m");

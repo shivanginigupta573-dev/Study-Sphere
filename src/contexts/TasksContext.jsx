@@ -1,10 +1,20 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import { getTodayLocalDate } from "../utils/dateUtils";
 import {
   LOGS_STORAGE_KEY,
   TASKS_STORAGE_KEY,
-  loadInitialTaskState,
+  inspectInitialTaskState,
+  isValidTaskId,
   tasksReducer,
   writeStoredArray,
 } from "../utils/taskState";
@@ -16,24 +26,41 @@ function getBrowserStorage() {
 }
 
 export function TasksProvider({ children }) {
-  const [state, dispatch] = useReducer(tasksReducer, undefined, () =>
-    loadInitialTaskState(getBrowserStorage())
+  const [initialMeta] = useState(() =>
+    inspectInitialTaskState(getBrowserStorage())
   );
+  const [state, dispatch] = useReducer(tasksReducer, initialMeta.state);
 
   const tasksRef = useRef(state.tasks);
-  const completedTaskRefs = useRef(new WeakSet());
+  const logsRef = useRef(state.logs);
 
   useEffect(() => {
     tasksRef.current = state.tasks;
   }, [state.tasks]);
 
   useEffect(() => {
-    writeStoredArray(getBrowserStorage(), TASKS_STORAGE_KEY, state.tasks);
-  }, [state.tasks]);
+    logsRef.current = state.logs;
+  }, [state.logs]);
 
   useEffect(() => {
+    if (
+      state.tasks === initialMeta.state.tasks &&
+      !initialMeta.shouldPersistTasks
+    ) {
+      return;
+    }
+    writeStoredArray(getBrowserStorage(), TASKS_STORAGE_KEY, state.tasks);
+  }, [state.tasks, initialMeta]);
+
+  useEffect(() => {
+    if (
+      state.logs === initialMeta.state.logs &&
+      !initialMeta.shouldPersistLogs
+    ) {
+      return;
+    }
     writeStoredArray(getBrowserStorage(), LOGS_STORAGE_KEY, state.logs);
-  }, [state.logs]);
+  }, [state.logs, initialMeta]);
 
   const addTask = useCallback((task) => {
     dispatch({
@@ -44,42 +71,62 @@ export function TasksProvider({ children }) {
 
   const removeTask = useCallback((index, expectedTask) => {
     const target = expectedTask ?? tasksRef.current[index];
-    if (!target) {
+    if (!target || typeof target !== "object") {
       return;
     }
 
     dispatch({
       type: "REMOVE_TASK",
-      payload: { index, expectedTask: target },
+      payload: { taskId: target.id, index, expectedTask: target },
     });
   }, []);
 
   const markDone = useCallback((index, expectedTask) => {
     const target = expectedTask ?? tasksRef.current[index];
-    if (!target) {
+    if (!target || typeof target !== "object") {
       return;
     }
 
-    if (typeof target === "object") {
-      if (completedTaskRefs.current.has(target)) {
-        return;
-      }
-      completedTaskRefs.current.add(target);
+    const taskId = target.id;
+    const hasTaskId = isValidTaskId(taskId);
+
+    const alreadyCompleted =
+      hasTaskId && logsRef.current.some((entry) => entry?.taskId === taskId);
+    if (alreadyCompleted) {
+      return;
+    }
+
+    const hasMatchingTask = hasTaskId
+      ? tasksRef.current.some((task) => task?.id === taskId)
+      : Number.isInteger(index) &&
+        index >= 0 &&
+        index < tasksRef.current.length &&
+        tasksRef.current[index] === target;
+
+    if (!hasMatchingTask) {
+      return;
     }
 
     dispatch({
       type: "MARK_DONE",
-      payload: { index, expectedTask: target, now: new Date() },
+      payload: { taskId, index, expectedTask: target, now: new Date() },
     });
-    toast.success("Session logged for analytics!");
+
+    toast.success(
+      "Session logged for analytics!",
+      hasTaskId ? { id: `task-done-${taskId}` } : undefined
+    );
   }, []);
 
-  const logSession = useCallback((subject, minutes, date = getTodayLocalDate()) => {
-    dispatch({
-      type: "LOG_SESSION",
-      payload: { subject, minutes, date, now: new Date() },
-    });
-  }, []);
+  const logSession = useCallback(
+    (subject, minutes, date = getTodayLocalDate()) => {
+      dispatch({
+        type: "LOG_SESSION",
+        payload: { subject, minutes, date, now: new Date() },
+      });
+    },
+    []
+  );
 
   const value = useMemo(
     () => ({

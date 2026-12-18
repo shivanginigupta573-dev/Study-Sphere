@@ -10,6 +10,7 @@ function getValidMinutes(entry) {
   return Number.isFinite(minutes) && minutes > 0 ? minutes : 0;
 }
 
+// `entry.date` is the actual completion/activity local date (independent of any `scheduledDate`).
 function normalizeLogs(tasksLog) {
   if (!Array.isArray(tasksLog)) {
     return [];
