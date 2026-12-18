@@ -1,10 +1,14 @@
 import ReactCalendarHeatmap from "react-calendar-heatmap";
 import "react-calendar-heatmap/dist/styles.css";
-import { subDays } from "date-fns";
+import { getLocalStartOfDay } from "../utils/dateUtils";
 
 export default function HeatmapView({ values }) {
-  const endDate = new Date();
-  const startDate = subDays(endDate, 90);
+  const endDate = getLocalStartOfDay();
+  const startDate = new Date(
+    endDate.getFullYear(),
+    endDate.getMonth(),
+    endDate.getDate() - 89
+  );
 
   return (
     <div className="w-full">

@@ -1,48 +1,109 @@
-import React, { createContext, useContext } from "react";
-import useLocalStorage from "../utils/useLocalStorage";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from "react";
 import { toast } from "sonner";
+import { getTodayLocalDate } from "../utils/dateUtils";
+import {
+  LOGS_STORAGE_KEY,
+  TASKS_STORAGE_KEY,
+  loadInitialTaskState,
+  tasksReducer,
+  writeStoredArray,
+} from "../utils/taskState";
 
-const TasksContext = createContext();
+const TasksContext = createContext(undefined);
+
+function getBrowserStorage() {
+  return typeof window !== "undefined" ? window.localStorage : undefined;
+}
 
 export function TasksProvider({ children }) {
-  const [tasks, setTasks] = useLocalStorage("planner_tasks", []);
-  
-  // task_logs is used heavily across the app for analytics
-  const [logs, setLogs] = useLocalStorage("task_logs", []);
+  const [state, dispatch] = useReducer(tasksReducer, undefined, () =>
+    loadInitialTaskState(getBrowserStorage())
+  );
 
-  function addTask(task) {
-    setTasks((prev) => [...prev, task]);
-  }
+  const tasksRef = useRef(state.tasks);
+  const completedTaskRefs = useRef(new WeakSet());
 
-  function removeTask(idx) {
-    setTasks((prev) => {
-      const copy = [...prev];
-      copy.splice(idx, 1);
-      return copy;
+  useEffect(() => {
+    tasksRef.current = state.tasks;
+  }, [state.tasks]);
+
+  useEffect(() => {
+    writeStoredArray(getBrowserStorage(), TASKS_STORAGE_KEY, state.tasks);
+  }, [state.tasks]);
+
+  useEffect(() => {
+    writeStoredArray(getBrowserStorage(), LOGS_STORAGE_KEY, state.logs);
+  }, [state.logs]);
+
+  const addTask = useCallback((task) => {
+    dispatch({
+      type: "ADD_TASK",
+      payload: { task, now: new Date() },
     });
-  }
+  }, []);
 
-  function markDone(idx) {
-    const t = tasks[idx];
-    logSession(t.subject, t.minutes, t.date);
-    removeTask(idx);
+  const removeTask = useCallback((index, expectedTask) => {
+    const target = expectedTask ?? tasksRef.current[index];
+    if (!target) {
+      return;
+    }
+
+    dispatch({
+      type: "REMOVE_TASK",
+      payload: { index, expectedTask: target },
+    });
+  }, []);
+
+  const markDone = useCallback((index, expectedTask) => {
+    const target = expectedTask ?? tasksRef.current[index];
+    if (!target) {
+      return;
+    }
+
+    if (typeof target === "object") {
+      if (completedTaskRefs.current.has(target)) {
+        return;
+      }
+      completedTaskRefs.current.add(target);
+    }
+
+    dispatch({
+      type: "MARK_DONE",
+      payload: { index, expectedTask: target, now: new Date() },
+    });
     toast.success("Session logged for analytics!");
-  }
+  }, []);
 
-  function logSession(subject, minutes, date = new Date().toISOString().slice(0, 10)) {
-    setLogs((prev) => [
-      ...prev,
-      { subject, minutes, date }
-    ]);
-  }
+  const logSession = useCallback((subject, minutes, date = getTodayLocalDate()) => {
+    dispatch({
+      type: "LOG_SESSION",
+      payload: { subject, minutes, date, now: new Date() },
+    });
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      tasks: state.tasks,
+      logs: state.logs,
+      addTask,
+      removeTask,
+      markDone,
+      logSession,
+    }),
+    [state.tasks, state.logs, addTask, removeTask, markDone, logSession]
+  );
 
   return (
-    <TasksContext.Provider value={{ tasks, addTask, removeTask, markDone, logs, logSession }}>
+    <TasksContext.Provider value={value}>
       {children}
     </TasksContext.Provider>
   );
 }
 
 export function useTasks() {
-  return useContext(TasksContext);
+  const context = useContext(TasksContext);
+  if (context === undefined) {
+    throw new Error("useTasks must be used within a TasksProvider");
+  }
+  return context;
 }

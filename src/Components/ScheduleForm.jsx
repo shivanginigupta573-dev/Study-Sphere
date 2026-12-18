@@ -1,20 +1,25 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
+import { getTodayLocalDate } from "../utils/dateUtils";
 
 export default function ScheduleForm({ addTask }) {
   const [subject, setSubject] = useState("");
   const [minutes, setMinutes] = useState(25);
-  const [date] = useState(() => new Date().toISOString().slice(0,10));
   const [subjectError, setSubjectError] = useState("");
 
   function submit(e) {
     e.preventDefault();
-    if (!subject.trim()) {
+    const trimmedSubject = subject.trim();
+    if (!trimmedSubject) {
       setSubjectError("Please add a subject before scheduling.");
       return;
     }
     setSubjectError("");
-    addTask({ subject: subject.trim(), minutes: Number(minutes), date });
+    addTask({
+      subject: trimmedSubject,
+      minutes: Number(minutes),
+      date: getTodayLocalDate(),
+    });
     setSubject("");
     setMinutes(25);
   }
@@ -51,11 +56,11 @@ export default function ScheduleForm({ addTask }) {
             </p>
           )}
         </div>
-        
+
         <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800 p-1.5 rounded-xl border border-gray-200 dark:border-gray-700 w-full sm:w-auto">
           <svg className="w-4 h-4 ml-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-          <select 
-            value={minutes} 
+          <select
+            value={minutes}
             onChange={(e)=>setMinutes(e.target.value)}
             className="p-1.5 bg-transparent focus:outline-none font-semibold text-gray-700 dark:text-gray-300 text-sm cursor-pointer"
           >
@@ -67,7 +72,7 @@ export default function ScheduleForm({ addTask }) {
             <option value={90}>90 min</option>
           </select>
         </div>
-        
+
         <button type="submit" className="w-full sm:w-auto px-6 py-3 bg-primary-800 text-white font-semibold rounded-xl hover:bg-primary-900 transition-colors duration-300 text-sm shadow-sm">
           Add to Today
         </button>
