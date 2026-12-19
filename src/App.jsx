@@ -7,6 +7,7 @@ import Timer from "./pages/Timer";
 import Today from "./pages/Today";
 import Goals from "./pages/Goals";
 import Settings from "./pages/Settings";
+import NotFound from "./pages/NotFound";
 import Sidebar from "./Components/Sidebar";
 import Footer from "./Components/Footer";
 
@@ -110,6 +111,7 @@ function App() {
             <Route path="/today" element={<Today />} />
             <Route path="/goals" element={<Goals />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
           {/* <Footer /> */}
         </main>
