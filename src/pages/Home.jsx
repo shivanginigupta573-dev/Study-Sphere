@@ -125,63 +125,103 @@ export default function Home() {
         </div>
 
         {/* This Week Stats */}
-        <div className="bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 relative">
-          <div className="flex justify-between items-center mb-6">
-            <h3 className="font-bold text-gray-800 dark:text-gray-200">This Week</h3>
-            <button className="text-primary-600 dark:text-primary-400 text-sm font-semibold hover:underline">View insights</button>
+<div className="bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 relative">
+  {stats.totalMinutes === 0 ? (
+    <div className="flex flex-col items-center justify-center text-center py-8">
+      <div className="w-14 h-14 rounded-full bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center mb-4">
+        <svg
+          className="w-7 h-7 text-primary-600 dark:text-primary-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+      </div>
+
+      <h3 className="font-bold text-gray-800 dark:text-gray-200">
+        No study activity this week
+      </h3>
+
+      <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 max-w-sm">
+        Complete a study session to see your weekly progress and insights here.
+      </p>
+    </div>
+  ) : (
+    <>
+      <div className="flex justify-between items-center mb-6">
+        <h3 className="font-bold text-gray-800 dark:text-gray-200">This Week</h3>
+        <button className="text-primary-600 dark:text-primary-400 text-sm font-semibold hover:underline">
+          View insights
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-6">
+        {/* Total Study Time */}
+        <div className="flex gap-4">
+          <div className="w-10 h-10 rounded-full bg-primary-50 dark:bg-primary-900/40 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
           </div>
+          <div>
+            <p className="text-xs text-gray-500 font-semibold mb-1">Total Study Time</p>
+            <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{formatStudyDuration(stats.totalMinutes)}</p>
+            <p className={`text-xs font-medium mt-1 ${comparisonColorClass}`}>{comparison.text}</p>
+          </div>
+        </div>
 
-          <div className="grid grid-cols-2 gap-6">
-            {/* Total Study Time */}
-            <div className="flex gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary-50 dark:bg-primary-900/40 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              </div>
-              <div>
-                <p className="text-xs text-gray-500 font-semibold mb-1">Total Study Time</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{formatStudyDuration(stats.totalMinutes)}</p>
-                <p className={`text-xs font-medium mt-1 ${comparisonColorClass}`}>{comparison.text}</p>
-              </div>
-            </div>
+        {/* Longest Session */}
+        <div className="flex gap-4">
+          <div className="w-10 h-10 rounded-full bg-yellow-50 dark:bg-yellow-900/40 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-xs text-gray-500 font-semibold mb-1">Longest Session</p>
+            <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{stats.longestSession} min</p>
+            <p className="text-xs text-gray-400 font-medium mt-1">Record</p>
+          </div>
+        </div>
 
-            {/* Longest Session */}
-            <div className="flex gap-4">
-              <div className="w-10 h-10 rounded-full bg-yellow-50 dark:bg-yellow-900/40 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-              </div>
-              <div>
-                <p className="text-xs text-gray-500 font-semibold mb-1">Longest Session</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{stats.longestSession} min</p>
-                <p className="text-xs text-gray-400 font-medium mt-1">Record</p>
-              </div>
-            </div>
+        {/* Most Studied */}
+        <div className="flex gap-4">
+          <div className="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-900/40 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-xs text-gray-500 font-semibold mb-1">Most Studied</p>
+            <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{stats.mostStudied}</p>
+            <p className="text-xs text-gray-400 font-medium mt-1">Focus subject</p>
+          </div>
+        </div>
 
-            {/* Most Studied */}
-            <div className="flex gap-4">
-              <div className="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-900/40 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
-              </div>
-              <div>
-                <p className="text-xs text-gray-500 font-semibold mb-1">Most Studied</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{stats.mostStudied}</p>
-                <p className="text-xs text-gray-400 font-medium mt-1">Focus subject</p>
-              </div>
-            </div>
-
-            {/* Completed sessions */}
-            <div className="flex gap-4">
-              <div className="w-10 h-10 rounded-full bg-green-50 dark:bg-green-900/40 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-              </div>
-              <div>
-                <p className="text-xs text-gray-500 font-semibold mb-1">Completed</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{stats.completedSessions} sessions</p>
-                <p className="text-xs text-gray-400 font-medium mt-1">Keep going!</p>
-              </div>
-            </div>
+        {/* Completed Sessions */}
+        <div className="flex gap-4">
+          <div className="w-10 h-10 rounded-full bg-green-50 dark:bg-green-900/40 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-xs text-gray-500 font-semibold mb-1">Completed</p>
+            <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{stats.completedSessions} sessions</p>
+            <p className="text-xs text-gray-400 font-medium mt-1">Keep going!</p>
           </div>
         </div>
       </div>
+    </>
+  )}
+</div>
+</div>
 
       {/* Footer Quote */}
       <div className="mt-8 bg-[#F5F7F5] dark:bg-primary-900/10 p-5 rounded-2xl flex items-center justify-between border border-primary-100/50 dark:border-primary-900/30 text-primary-800 dark:text-primary-200">

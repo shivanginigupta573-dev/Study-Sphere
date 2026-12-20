@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
+import EmptyState from "./EmptyState";
 
 const dotColors = [
   "bg-primary-500",
@@ -36,10 +37,26 @@ export default function TaskList({ tasks, removeTask, markDone }) {
   return (
     <div className="space-y-3">
       {tasks.length === 0 && (
-        <div className="flex flex-col items-center justify-center p-8 text-gray-400 dark:text-gray-500 border border-dashed border-gray-200 dark:border-gray-700 rounded-xl">
-          <span className="font-medium text-sm">No sessions planned yet</span>
-        </div>
-      )}
+  <EmptyState
+    icon={
+      <svg
+        className="w-8 h-8 text-primary-600 dark:text-primary-400"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14H4V6a1 1 0 011-1z"
+        />
+      </svg>
+    }
+    title="No sessions planned yet"
+    description="Your study schedule is looking a little empty. Add your first session and start building a consistent study routine."
+  />
+)}
       {tasks.map((t, i) => (
         <div key={t.id ?? `${t.subject}-${t.date}-${i}`} className="group flex items-center justify-between p-4 bg-gray-50/50 dark:bg-gray-800/30 rounded-xl border border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
           <div className="flex items-center gap-4">
@@ -69,12 +86,27 @@ export default function TaskList({ tasks, removeTask, markDone }) {
           </div>
         </div>
       ))}
-      {tasks.length > 0 && (
-        <button className="w-full py-3 mt-2 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 border border-gray-100 dark:border-gray-800 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center justify-center gap-2">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
-          Add another session
-        </button>
-      )}
+     {tasks.length === 0 && (
+  <EmptyState
+    icon={
+      <svg
+        className="w-8 h-8 text-primary-600 dark:text-primary-400"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14H4V6a1 1 0 011-1z"
+        />
+      </svg>
+    }
+    title="No sessions planned yet"
+    description="Your study schedule is looking a little empty. Add your first session and start building a consistent study routine."
+  />
+)}
 
       {deleteIndex !== null && (
         <ConfirmDeleteModal

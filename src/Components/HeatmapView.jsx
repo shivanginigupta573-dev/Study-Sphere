@@ -12,19 +12,48 @@ export default function HeatmapView({ values }) {
 
   return (
     <div className="w-full">
-      <ReactCalendarHeatmap
-        startDate={startDate}
-        endDate={endDate}
-        values={values}
-        showWeekdayLabels={false}
-        classForValue={(value) => {
-          if (!value || value.count === 0) return "heat-0";
-          if (value.count <= 1) return "heat-1";
-          if (value.count <= 2) return "heat-2";
-          if (value.count <= 3) return "heat-3";
-          return "heat-4";
-        }}
-      />
+      {!values || values.every((value) => !value || value.count === 0) ? (
+        <div className="flex flex-col items-center justify-center text-center py-10 px-4 border border-dashed border-gray-200 dark:border-gray-700 rounded-xl">
+          <div className="w-14 h-14 rounded-full bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center mb-4">
+            <svg
+              className="w-7 h-7 text-primary-600 dark:text-primary-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </div>
+
+          <h3 className="font-semibold text-gray-800 dark:text-gray-200">
+            No study activity yet
+          </h3>
+
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 max-w-sm">
+            Complete your first study session to start building your activity
+            history.
+          </p>
+        </div>
+      ) : (
+        <ReactCalendarHeatmap
+          startDate={startDate}
+          endDate={endDate}
+          values={values}
+          showWeekdayLabels={false}
+          classForValue={(value) => {
+            if (!value || value.count === 0) return "heat-0";
+            if (value.count <= 1) return "heat-1";
+            if (value.count <= 2) return "heat-2";
+            if (value.count <= 3) return "heat-3";
+            return "heat-4";
+          }}
+        />
+      )}
 
       <style>{`
         .react-calendar-heatmap text {
