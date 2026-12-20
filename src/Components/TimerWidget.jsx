@@ -1,6 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Play, Pause, RotateCcw, ChevronDown } from "lucide-react";
+
+const TICK_MS = 250;
 
 /**
  * Props:
@@ -19,35 +21,146 @@ export default function TimerWidget({
   const [subject, setSubject] = useState(defaultSubject);
 
   const intervalRef = useRef(null);
+  const endTimeRef = useRef(null);
+  const secondsRef = useRef(defaultMinutes * 60);
+  const minutesRef = useRef(defaultMinutes);
+  const subjectRef = useRef(defaultSubject);
+  const onCompleteRef = useRef(onComplete);
+  const completedRef = useRef(false);
 
   useEffect(() => {
-    if (running) {
-      intervalRef.current = setInterval(() => {
-        setSeconds((s) => s - 1);
-      }, 1000);
-    } else {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  const setRemaining = useCallback((value) => {
+    secondsRef.current = value;
+    setSeconds(value);
+  }, []);
+
+  const clearTick = useCallback(() => {
+    if (intervalRef.current !== null) {
       clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  }, []);
+
+  const stopTimer = useCallback(() => {
+    clearTick();
+    endTimeRef.current = null;
+    completedRef.current = false;
+    setRunning(false);
+  }, [clearTick]);
+
+  useEffect(() => {
+    if (!running) {
+      return undefined;
     }
 
-    return () => clearInterval(intervalRef.current);
-  }, [running]);
+    // Start time is set by the caller; this is a fallback to stay consistent.
+    if (endTimeRef.current === null) {
+      endTimeRef.current = Date.now() + secondsRef.current * 1000;
+    }
 
-  useEffect(() => {
-    if (seconds <= 0 && running) {
+    const tick = () => {
+      if (endTimeRef.current === null) {
+        return;
+      }
+
+      const remainingMs = endTimeRef.current - Date.now();
+
+      if (remainingMs <= 0) {
+        const sessionMinutes = minutesRef.current;
+        const sessionSubject = subjectRef.current;
+
+        clearTick();
+        endTimeRef.current = null;
+        setRemaining(0);
+
+        if (!completedRef.current) {
+          completedRef.current = true;
+
+          const audio = new Audio("/sounds/complete.mp3");
+          audio.play().catch(() => {});
+
+          onCompleteRef.current(sessionMinutes, sessionSubject);
+        }
+
+        setRunning(false);
+        setRemaining(sessionMinutes * 60);
+        return;
+      }
+
+      setRemaining(Math.ceil(remainingMs / 1000));
+    };
+
+    // Ensure only one active interval at any time.
+    clearTick();
+    intervalRef.current = setInterval(tick, TICK_MS);
+    tick();
+
+    // Re-sync immediately when the tab becomes visible again.
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        tick();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      clearTick();
+    };
+  }, [running, clearTick, setRemaining]);
+
+  function toggleRunning() {
+    if (running) {
+      // Pause: keep the exact remaining duration.
+      const remainingMs =
+        endTimeRef.current !== null
+          ? endTimeRef.current - Date.now()
+          : secondsRef.current * 1000;
+      const remainingSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+
+      clearTick();
+      endTimeRef.current = null;
       setRunning(false);
 
-      const audio = new Audio("/sounds/complete.mp3");
-      audio.play().catch(() => {});
+      if (remainingSeconds > 0) {
+        setRemaining(remainingSeconds);
+      } else {
+        setRemaining(minutesRef.current * 60);
+      }
 
-      onComplete(minutes, subject);
-
-      setSeconds(minutes * 60);
+      return;
     }
-  }, [seconds, running, minutes, subject, onComplete]);
+
+    // Resume or start from the remaining duration.
+    const startSeconds =
+      secondsRef.current > 0 ? secondsRef.current : minutesRef.current * 60;
+
+    setRemaining(startSeconds);
+    completedRef.current = false;
+    endTimeRef.current = Date.now() + startSeconds * 1000;
+    setRunning(true);
+  }
+
+  function selectPreset(preset) {
+    stopTimer();
+    minutesRef.current = preset;
+    setMinutes(preset);
+    setRemaining(preset * 60);
+  }
+
+  function resetTimer() {
+    stopTimer();
+    setRemaining(minutesRef.current * 60);
+  }
 
   function format(s) {
-    const mm = String(Math.floor(s / 60)).padStart(2, "0");
-    const ss = String(s % 60).padStart(2, "0");
+    const safe = Math.max(0, s);
+    const mm = String(Math.floor(safe / 60)).padStart(2, "0");
+    const ss = String(safe % 60).padStart(2, "0");
 
     return `${mm}:${ss}`;
   }
@@ -59,7 +172,10 @@ export default function TimerWidget({
       <div className="mb-8 w-full flex justify-center group relative">
         <select
           value={subject}
-          onChange={(e) => setSubject(e.target.value)}
+          onChange={(e) => {
+            subjectRef.current = e.target.value;
+            setSubject(e.target.value);
+          }}
           className="appearance-none text-xl font-bold bg-transparent text-center focus:outline-none border-b-2 border-transparent hover:border-primary-200 dark:hover:border-primary-800 pb-1 text-primary-600 dark:text-primary-400 cursor-pointer pr-6 tracking-wide transition-colors"
         >
           <option>General</option>
@@ -75,11 +191,7 @@ export default function TimerWidget({
         {presets.map((preset) => (
           <button
             key={preset}
-            onClick={() => {
-              setRunning(false);
-              setMinutes(preset);
-              setSeconds(preset * 60);
-            }}
+            onClick={() => selectPreset(preset)}
             className={`px-5 py-2 rounded-full transition-all duration-300 text-sm font-semibold tracking-wide ${
               minutes === preset
                 ? "bg-primary-600 text-white shadow-md shadow-primary-500/20"
@@ -99,7 +211,7 @@ export default function TimerWidget({
       {/* Action Buttons */}
       <div className="flex gap-4">
         <button
-          onClick={() => setRunning(!running)}
+          onClick={toggleRunning}
           className={`w-40 py-4 rounded-2xl font-bold text-lg transition-all duration-300 flex items-center justify-center gap-2 ${
             running
               ? "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-500 dark:hover:bg-yellow-900/50"
@@ -114,10 +226,7 @@ export default function TimerWidget({
         </button>
 
         <button
-          onClick={() => {
-            setRunning(false);
-            setSeconds(minutes * 60);
-          }}
+          onClick={resetTimer}
           className="w-40 py-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-bold rounded-2xl text-lg transition-colors flex items-center justify-center gap-2"
         >
           <RotateCcw className="w-5 h-5" /> Reset
