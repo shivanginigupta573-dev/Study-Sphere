@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import Home from "./pages/Home";
 import Planner from "./pages/Planner";
 import Dashboard from "./pages/Dashboard";
@@ -73,14 +74,10 @@ function App() {
             {isSidebarOpen ? "Close navigation menu" : "Open navigation menu"}
           </span>
           {isSidebarOpen ? (
-            <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : (
-            <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          )}
+  <X className="h-6 w-6" />
+) : (
+  <Menu className="h-6 w-6" />
+)}
         </button>
 
         <div
