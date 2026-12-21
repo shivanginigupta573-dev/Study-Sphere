@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import Home from "./pages/Home";
 import Planner from "./pages/Planner";
 import Dashboard from "./pages/Dashboard";
@@ -72,14 +73,10 @@ function App() {
             {isSidebarOpen ? "Close navigation menu" : "Open navigation menu"}
           </span>
           {isSidebarOpen ? (
-            <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : (
-            <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          )}
+  <X className="h-6 w-6" />
+) : (
+  <Menu className="h-6 w-6" />
+)}
         </button>
 
         <div
@@ -103,14 +100,16 @@ function App() {
 
         <main className="flex-1 flex flex-col min-h-[90vh] pt-14 md:pt-0">
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/planner" element={<Planner />} />
-            <Route path="/timer" element={<Timer />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/today" element={<Today />} />
-            <Route path="/goals" element={<Goals />} />
-            <Route path="/settings" element={<Settings />} />
-          </Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/planner" element={<Planner />} />
+  <Route path="/timer" element={<Timer />} />
+  <Route path="/dashboard" element={<Dashboard />} />
+  <Route path="/today" element={<Today />} />
+  <Route path="/goals" element={<Goals />} />
+  <Route path="/settings" element={<Settings />} />
+
+  <Route path="*" element={<Navigate to="/" replace />} />
+</Routes> 
           {/* <Footer /> */}
         </main>
       </div>

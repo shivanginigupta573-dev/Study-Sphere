@@ -8,6 +8,16 @@ import { useTasks } from "../contexts/TasksContext";
 import { heatmapValues, thisWeekStats } from "../utils/calcStats";
 import { toast } from "sonner";
 
+import {
+  Eye,
+  Clock,
+  Zap,
+  BookOpen,
+  ChartNoAxesColumn,
+  Quote,
+  Send,
+} from "lucide-react";
+
 export default function Home() {
   const { profile } = useProfile();
   const { tasks, addTask, removeTask, markDone, logs } = useTasks();
@@ -80,7 +90,7 @@ export default function Home() {
           </div>
           <div className="relative z-10 flex flex-col items-center">
             <div className="w-16 h-16 bg-white/80 dark:bg-[#111827]/80 backdrop-blur-md rounded-2xl mb-6 flex items-center justify-center border border-gray-200 dark:border-gray-700 shadow-lg">
-               <svg className="w-8 h-8 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+              <Eye className="w-8 h-8 text-primary-600 dark:text-primary-400" />
             </div>
             <h4 className="font-bold text-xl text-gray-800 dark:text-gray-200 mb-2">Ready to focus?</h4>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-8 max-w-[200px]">Eliminate distractions and get deep work done.</p>
@@ -123,7 +133,7 @@ export default function Home() {
             {/* Total Study Time */}
             <div className="flex gap-4">
               <div className="w-10 h-10 rounded-full bg-primary-50 dark:bg-primary-900/40 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <Clock className="w-5 h-5 text-primary-600 dark:text-primary-400" />
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-semibold mb-1">Total Study Time</p>
@@ -135,7 +145,7 @@ export default function Home() {
             {/* Longest Session */}
             <div className="flex gap-4">
               <div className="w-10 h-10 rounded-full bg-yellow-50 dark:bg-yellow-900/40 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                 <Zap className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-semibold mb-1">Longest Session</p>
@@ -147,7 +157,7 @@ export default function Home() {
             {/* Most Studied */}
             <div className="flex gap-4">
               <div className="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-900/40 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+              <BookOpen className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-semibold mb-1">Most Studied</p>
@@ -159,7 +169,7 @@ export default function Home() {
             {/* Completed sessions */}
             <div className="flex gap-4">
               <div className="w-10 h-10 rounded-full bg-green-50 dark:bg-green-900/40 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+              <ChartNoAxesColumn className="w-5 h-5 text-green-600 dark:text-green-400" />
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-semibold mb-1">Completed</p>
@@ -174,10 +184,10 @@ export default function Home() {
       {/* Footer Quote */}
       <div className="mt-8 bg-[#F5F7F5] dark:bg-primary-900/10 p-5 rounded-2xl flex items-center justify-between border border-primary-100/50 dark:border-primary-900/30 text-primary-800 dark:text-primary-200">
         <div className="flex items-center gap-3">
-           <svg className="w-6 h-6 opacity-60" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.714 2.023-9.609 9.983-9.609v3.667c-3.136 0-4.609 1.139-4.882 3.333h4.882v10h-10zm-14.017 0v-7.391c0-5.714 2.023-9.609 9.983-9.609v3.667c-3.136 0-4.609 1.139-4.882 3.333h4.882v10h-10z"/></svg>
+           <Quote className="w-6 h-6 opacity-60" />
            <p className="font-medium">Discipline today, freedom tomorrow.</p>
         </div>
-        <svg className="w-8 h-8 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        <Send className="w-8 h-8 opacity-50" />
       </div>
     </div>
   );
