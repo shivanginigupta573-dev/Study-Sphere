@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import Home from "./pages/Home";
 import Planner from "./pages/Planner";
@@ -8,6 +8,7 @@ import Timer from "./pages/Timer";
 import Today from "./pages/Today";
 import Goals from "./pages/Goals";
 import Settings from "./pages/Settings";
+import NotFound from "./pages/NotFound";
 import Sidebar from "./Components/Sidebar";
 import Footer from "./Components/Footer";
 
@@ -100,16 +101,15 @@ function App() {
 
         <main className="flex-1 flex flex-col min-h-[90vh] pt-14 md:pt-0">
           <Routes>
-  <Route path="/" element={<Home />} />
-  <Route path="/planner" element={<Planner />} />
-  <Route path="/timer" element={<Timer />} />
-  <Route path="/dashboard" element={<Dashboard />} />
-  <Route path="/today" element={<Today />} />
-  <Route path="/goals" element={<Goals />} />
-  <Route path="/settings" element={<Settings />} />
-
-  <Route path="*" element={<Navigate to="/" replace />} />
-</Routes> 
+            <Route path="/" element={<Home />} />
+            <Route path="/planner" element={<Planner />} />
+            <Route path="/timer" element={<Timer />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/today" element={<Today />} />
+            <Route path="/goals" element={<Goals />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
           {/* <Footer /> */}
         </main>
       </div>

@@ -5,8 +5,12 @@ import TaskList from "../Components/TaskList";
 import HeatmapView from "../Components/HeatmapView";
 import useProfile from "../utils/useProfile";
 import { useTasks } from "../contexts/TasksContext";
-import { heatmapValues, thisWeekStats } from "../utils/calcStats";
-import { toast } from "sonner";
+import {
+  formatStudyDuration,
+  formatWeeklyComparison,
+  heatmapValues,
+  thisWeekStats,
+} from "../utils/calcStats";
 
 import {
   Eye,
@@ -21,19 +25,18 @@ import {
 export default function Home() {
   const { profile } = useProfile();
   const { tasks, addTask, removeTask, markDone, logs } = useTasks();
-  
+
   const heat = heatmapValues(logs);
   const stats = thisWeekStats(logs);
+  const comparison = formatWeeklyComparison(stats);
+  const comparisonColorClass =
+    comparison.tone === "positive"
+      ? "text-primary-600 dark:text-primary-400"
+      : comparison.tone === "negative"
+        ? "text-amber-600 dark:text-amber-400"
+        : "text-gray-400 dark:text-gray-500";
 
-  // format total minutes to hours and mins
-    const formatTime = (mins) => {
-    if (mins < 60) return `${mins}m`;
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return m > 0 ? `${h}h ${m}m` : `${h}h`;
-  };
-
-  // --- NEW: Calculate dynamic greeting based on local time ---
+  // --- Calculate dynamic greeting based on local time ---
   const currentHour = new Date().getHours();
   let greeting = "Good evening,"; // Default (5:00 PM - 4:59 AM)
   if (currentHour >= 5 && currentHour < 12) {
@@ -53,13 +56,13 @@ export default function Home() {
           </h1>
           <p className="text-gray-500 dark:text-gray-400 mt-3 font-medium text-lg">Let's make today a productive one.</p>
         </div>
-        
+
         {/* Hero Image */}
         <div className="md:w-1/2 relative h-48 md:h-auto">
            <div className="absolute inset-0 bg-gradient-to-r from-white via-white/80 dark:from-[#111827] dark:via-[#111827]/80 to-transparent z-10"></div>
-           <img 
-             src="/study_desk_hero.png" 
-             alt="Aesthetic study desk" 
+           <img
+             src="/study_desk_hero.png"
+             alt="Aesthetic study desk"
              className="absolute inset-0 w-full h-full object-cover object-center"
            />
         </div>
@@ -80,7 +83,11 @@ export default function Home() {
             </div>
             <button className="text-primary-600 dark:text-primary-400 text-sm font-semibold hover:underline">View all</button>
           </div>
-          <TaskList tasks={tasks} removeTask={removeTask} markDone={markDone} />
+          <TaskList
+            tasks={tasks}
+            removeTask={(idx) => removeTask(idx, tasks[idx])}
+            markDone={(idx) => markDone(idx, tasks[idx])}
+          />
         </div>
 
         {/* Focus Session Link */}
@@ -109,9 +116,14 @@ export default function Home() {
             <HeatmapView values={heat} />
           </div>
           <div className="flex justify-between items-center mt-4 text-xs font-semibold text-gray-500">
-             <span><strong className="text-gray-800 dark:text-gray-200">5/7</strong> days studied this week</span>
+             <span>
+               <strong className="text-gray-800 dark:text-gray-200">
+                 {stats.activeDays}/{stats.totalDays}
+               </strong>{" "}
+               days studied this week
+             </span>
              <div className="flex items-center gap-1">
-               Less 
+               Less
                <div className="w-3 h-3 rounded bg-gray-100 dark:bg-gray-800 ml-1"></div>
                <div className="w-3 h-3 rounded bg-primary-200 dark:bg-primary-900"></div>
                <div className="w-3 h-3 rounded bg-primary-400 dark:bg-primary-700"></div>
@@ -128,7 +140,7 @@ export default function Home() {
             <h3 className="font-bold text-gray-800 dark:text-gray-200">This Week</h3>
             <button className="text-primary-600 dark:text-primary-400 text-sm font-semibold hover:underline">View insights</button>
           </div>
-          
+
           <div className="grid grid-cols-2 gap-6">
             {/* Total Study Time */}
             <div className="flex gap-4">
@@ -137,11 +149,11 @@ export default function Home() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-semibold mb-1">Total Study Time</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{formatTime(stats.totalMinutes)}</p>
-                <p className="text-xs text-primary-600 dark:text-primary-400 font-medium mt-1">↑ 12% from last week</p>
+                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{formatStudyDuration(stats.totalMinutes)}</p>
+                <p className={`text-xs font-medium mt-1 ${comparisonColorClass}`}>{comparison.text}</p>
               </div>
             </div>
-            
+
             {/* Longest Session */}
             <div className="flex gap-4">
               <div className="w-10 h-10 rounded-full bg-yellow-50 dark:bg-yellow-900/40 flex items-center justify-center shrink-0">

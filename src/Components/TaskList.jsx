@@ -51,7 +51,7 @@ export default function TaskList({ tasks, removeTask, markDone }) {
         </div>
       )}
       {tasks.map((t, i) => (
-        <div key={i} className="group flex items-center justify-between p-4 bg-gray-50/50 dark:bg-gray-800/30 rounded-xl border border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+        <div key={t.id ?? `${t.subject}-${t.date}-${i}`} className="group flex items-center justify-between p-4 bg-gray-50/50 dark:bg-gray-800/30 rounded-xl border border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
           <div className="flex items-center gap-4">
             <div className={`w-3 h-3 rounded-full ${dotColors[i % dotColors.length]}`}></div>
             <h4 className="font-semibold text-gray-800 dark:text-gray-200 text-sm">{t.subject}</h4>

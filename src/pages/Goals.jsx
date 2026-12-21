@@ -3,6 +3,7 @@ import useLocalStorage from "../utils/useLocalStorage";
 import { CheckCircle2, Circle, Trash2, Target, Plus } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "../Components/EmptyState";
+import { formatLocalDateDisplay } from "../utils/dateUtils";
 
 export default function Goals() {
   const [goals, setGoals] = useLocalStorage("planner_goals", []);
@@ -108,7 +109,7 @@ export default function Goals() {
                       </button>
                       <div>
                         <p className="font-medium text-gray-800 dark:text-gray-200">{goal.title}</p>
-                        <p className="text-xs text-gray-500 mt-1">Target: {new Date(goal.targetDate).toLocaleDateString()}</p>
+                        <p className="text-xs text-gray-500 mt-1">Target: {formatLocalDateDisplay(goal.targetDate)}</p>
                       </div>
                     </div>
                     <button onClick={() => deleteGoal(goal.id)} className="text-gray-400 hover:text-red-500 p-2 opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100">
@@ -135,7 +136,7 @@ export default function Goals() {
                       </button>
                       <div>
                         <p className="font-medium text-gray-500 line-through">{goal.title}</p>
-                        <p className="text-xs text-gray-400 mt-1">Target: {new Date(goal.targetDate).toLocaleDateString()}</p>
+                        <p className="text-xs text-gray-400 mt-1">Target: {formatLocalDateDisplay(goal.targetDate)}</p>
                       </div>
                     </div>
                     <button onClick={() => deleteGoal(goal.id)} className="text-gray-400 hover:text-red-500 p-2 opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100">
