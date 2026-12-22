@@ -51,6 +51,27 @@ export default function TimerWidget({
     setRunning(false);
   }, [clearTick]);
 
+  const completeSession = useCallback(() => {
+    const sessionMinutes = minutesRef.current;
+    const sessionSubject = subjectRef.current;
+
+    clearTick();
+    endTimeRef.current = null;
+    setRemaining(0);
+
+    if (!completedRef.current) {
+      completedRef.current = true;
+
+      const audio = new Audio("/sounds/complete.mp3");
+      audio.play().catch(() => {});
+
+      onCompleteRef.current(sessionMinutes, sessionSubject);
+    }
+
+    setRunning(false);
+    setRemaining(sessionMinutes * 60);
+  }, [clearTick, setRemaining]);
+
   useEffect(() => {
     if (!running) {
       return undefined;
@@ -69,24 +90,7 @@ export default function TimerWidget({
       const remainingMs = endTimeRef.current - Date.now();
 
       if (remainingMs <= 0) {
-        const sessionMinutes = minutesRef.current;
-        const sessionSubject = subjectRef.current;
-
-        clearTick();
-        endTimeRef.current = null;
-        setRemaining(0);
-
-        if (!completedRef.current) {
-          completedRef.current = true;
-
-          const audio = new Audio("/sounds/complete.mp3");
-          audio.play().catch(() => {});
-
-          onCompleteRef.current(sessionMinutes, sessionSubject);
-        }
-
-        setRunning(false);
-        setRemaining(sessionMinutes * 60);
+        completeSession();
         return;
       }
 
@@ -111,26 +115,28 @@ export default function TimerWidget({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       clearTick();
     };
-  }, [running, clearTick, setRemaining]);
+  }, [running, clearTick, setRemaining, completeSession]);
 
   function toggleRunning() {
     if (running) {
-      // Pause: keep the exact remaining duration.
       const remainingMs =
         endTimeRef.current !== null
           ? endTimeRef.current - Date.now()
           : secondsRef.current * 1000;
-      const remainingSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+
+      // The deadline passed before the interval ran: complete the session.
+      if (remainingMs <= 0) {
+        completeSession();
+        return;
+      }
+
+      // Pause: keep the exact remaining duration.
+      const remainingSeconds = Math.ceil(remainingMs / 1000);
 
       clearTick();
       endTimeRef.current = null;
       setRunning(false);
-
-      if (remainingSeconds > 0) {
-        setRemaining(remainingSeconds);
-      } else {
-        setRemaining(minutesRef.current * 60);
-      }
+      setRemaining(remainingSeconds);
 
       return;
     }
