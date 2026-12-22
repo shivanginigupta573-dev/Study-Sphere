@@ -53,7 +53,7 @@ export default function TaskList({ tasks, removeTask, markDone }) {
               {t.minutes} min
             </div>
             
-            <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
               <button onClick={()=>markDone(i)} className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300" title="Mark Done">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" /></svg>
               </button>
