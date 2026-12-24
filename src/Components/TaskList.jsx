@@ -53,17 +53,17 @@ export default function TaskList({ tasks, removeTask, markDone }) {
               {t.minutes} min
             </div>
             
-            <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button onClick={()=>markDone(i)} className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300" title="Mark Done">
+            <div className="flex gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+              <button onClick={()=>markDone(i)} className="rounded-md text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500" title="Mark Done" aria-label={`Mark ${t.subject} as done`}>
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" /></svg>
               </button>
-              <button onClick={()=>setDeleteIndex(i)} className="text-red-500 hover:text-red-600 dark:hover:text-red-400" title="Delete">
+              <button onClick={()=>setDeleteIndex(i)} className="rounded-md text-red-500 hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500" title="Delete" aria-label={`Delete ${t.subject} session`}>
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
             
             {/* 3 dots icon for unhovered state to match design */}
-            <div className="group-hover:hidden text-gray-400 px-1">
+            <div className="group-hover:hidden group-focus-within:hidden text-gray-400 px-1">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" /></svg>
             </div>
           </div>
