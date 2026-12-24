@@ -58,9 +58,10 @@ export default function TimerWidget({
       {/* Subject Selector */}
       <div className="mb-8 w-full flex justify-center group relative">
         <select
+          aria-label="Subject"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          className="appearance-none text-xl font-bold bg-transparent text-center focus:outline-none border-b-2 border-transparent hover:border-primary-200 dark:hover:border-primary-800 pb-1 text-primary-600 dark:text-primary-400 cursor-pointer pr-6 tracking-wide transition-colors"
+          className="appearance-none text-xl font-bold bg-transparent text-center rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 border-b-2 border-transparent hover:border-primary-200 dark:hover:border-primary-800 pb-1 text-primary-600 dark:text-primary-400 cursor-pointer pr-6 tracking-wide transition-colors"
         >
           <option>General</option>
           <option>DSA</option>
