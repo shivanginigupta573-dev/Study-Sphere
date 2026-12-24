@@ -34,6 +34,7 @@ export default function ScheduleForm({ addTask }) {
       <h3 className="font-bold mb-4 text-gray-800 dark:text-gray-200">What do you want to study today?</h3>
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
         <div className="flex-1 w-full">
+          <label htmlFor="schedule-subject-input" className="sr-only">Subject</label>
           <input 
             id="schedule-subject-input"
             value={subject} 
@@ -57,9 +58,10 @@ export default function ScheduleForm({ addTask }) {
           )}
         </div>
 
-        <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800 p-1.5 rounded-xl border border-gray-200 dark:border-gray-700 w-full sm:w-auto">
+        <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800 p-1.5 rounded-xl border border-gray-200 dark:border-gray-700 w-full sm:w-auto focus-within:ring-2 focus-within:ring-primary-500">
           <svg className="w-4 h-4 ml-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           <select
+            aria-label="Session length"
             value={minutes}
             onChange={(e)=>setMinutes(e.target.value)}
             className="p-1.5 bg-transparent focus:outline-none font-semibold text-gray-700 dark:text-gray-300 text-sm cursor-pointer"
