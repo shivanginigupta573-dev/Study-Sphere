@@ -64,9 +64,12 @@ export default function Sidebar({ onNavigate, modalId = "profileModal" }) {
       {/* BOTTOM PROFILE & THEME SECTION */}
       <div className="mt-8 space-y-4">
         {/* Profile Card */}
-        <div 
+        <button
+          type="button"
+          aria-label={`Edit profile: ${name || "User"}`}
+          aria-haspopup="dialog"
           onClick={() => document.getElementById(modalId).showModal()}
-          className="flex items-center justify-between p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors border border-transparent hover:border-gray-200 dark:hover:border-gray-700"
+          className="w-full text-left flex items-center justify-between p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors border border-transparent hover:border-gray-200 dark:hover:border-gray-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
         >
           <div className="flex items-center gap-3">
             {avatar ? (
@@ -82,7 +85,7 @@ export default function Sidebar({ onNavigate, modalId = "profileModal" }) {
             </div>
           </div>
           <ChevronRight className="w-4 h-4 text-gray-400" />
-        </div>
+        </button>
 
         {/* Theme Toggle */}
         <div className="flex items-center justify-between px-2">
@@ -91,8 +94,12 @@ export default function Sidebar({ onNavigate, modalId = "profileModal" }) {
             Dark mode
           </div>
           <button 
+            type="button"
+            role="switch"
+            aria-checked={theme === "dark"}
+            aria-label="Dark mode"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className={`w-11 h-6 rounded-full transition-colors relative ${theme === "dark" ? "bg-primary-600" : "bg-gray-200"}`}
+            className={`w-11 h-6 rounded-full transition-colors relative focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-950 ${theme === "dark" ? "bg-primary-600" : "bg-gray-200"}`}
           >
             <div className={`w-4 h-4 rounded-full bg-white absolute top-1 transition-transform ${theme === "dark" ? "translate-x-6" : "translate-x-1"}`} />
           </button>
@@ -104,16 +111,16 @@ export default function Sidebar({ onNavigate, modalId = "profileModal" }) {
         <form method="dialog" className="space-y-5">
           <h3 className="text-xl font-bold text-center">Edit Profile</h3>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-gray-500 uppercase">Name</label>
-            <input type="text" placeholder="Your Name" defaultValue={name} onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))} className="w-full p-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" />
+            <label htmlFor={`${modalId}-name`} className="text-xs font-semibold text-gray-500 uppercase">Name</label>
+            <input id={`${modalId}-name`} type="text" placeholder="Your Name" defaultValue={name} onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))} className="w-full p-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-gray-500 uppercase">College</label>
-            <input type="text" placeholder="College" defaultValue={college} onChange={(e) => setProfile((p) => ({ ...p, college: e.target.value }))} className="w-full p-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" />
+            <label htmlFor={`${modalId}-college`} className="text-xs font-semibold text-gray-500 uppercase">College</label>
+            <input id={`${modalId}-college`} type="text" placeholder="College" defaultValue={college} onChange={(e) => setProfile((p) => ({ ...p, college: e.target.value }))} className="w-full p-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-gray-500 uppercase">Avatar</label>
-            <input type="file" accept="image/*" onChange={(e) => { const file = e.target.files[0]; const reader = new FileReader(); reader.onload = () => setProfile((p) => ({ ...p, avatar: reader.result })); reader.readAsDataURL(file); }} className="w-full text-sm" />
+            <label htmlFor={`${modalId}-avatar`} className="text-xs font-semibold text-gray-500 uppercase">Avatar</label>
+            <input id={`${modalId}-avatar`} type="file" accept="image/*" onChange={(e) => { const file = e.target.files[0]; const reader = new FileReader(); reader.onload = () => setProfile((p) => ({ ...p, avatar: reader.result })); reader.readAsDataURL(file); }} className="w-full text-sm" />
           </div>
           <button className="w-full py-3 mt-4 rounded-xl font-bold text-white bg-primary-800 hover:bg-primary-900 transition duration-300">Save Changes</button>
         </form>
