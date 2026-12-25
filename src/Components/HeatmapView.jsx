@@ -1,6 +1,8 @@
+
 import ReactCalendarHeatmap from "react-calendar-heatmap";
 import "react-calendar-heatmap/dist/styles.css";
 import { getLocalStartOfDay } from "../utils/dateUtils";
+import EmptyState from "./EmptyState";
 
 export default function HeatmapView({ values }) {
   const endDate = getLocalStartOfDay();
@@ -10,21 +12,33 @@ export default function HeatmapView({ values }) {
     endDate.getDate() - 89
   );
 
+  const hasActivity =
+    values && values.some((value) => value && value.count > 0);
+
   return (
     <div className="w-full">
-      <ReactCalendarHeatmap
-        startDate={startDate}
-        endDate={endDate}
-        values={values}
-        showWeekdayLabels={false}
-        classForValue={(value) => {
-          if (!value || value.count === 0) return "heat-0";
-          if (value.count <= 1) return "heat-1";
-          if (value.count <= 2) return "heat-2";
-          if (value.count <= 3) return "heat-3";
-          return "heat-4";
-        }}
-      />
+      {!hasActivity ? (
+        <EmptyState
+          icon={<span className="text-2xl">📅</span>}
+          title="No study activity yet"
+          description="Complete your first study session to start building your activity history."
+          compact
+        />
+      ) : (
+        <ReactCalendarHeatmap
+          startDate={startDate}
+          endDate={endDate}
+          values={values}
+          showWeekdayLabels={false}
+          classForValue={(value) => {
+            if (!value || value.count === 0) return "heat-0";
+            if (value.count <= 1) return "heat-1";
+            if (value.count <= 2) return "heat-2";
+            if (value.count <= 3) return "heat-3";
+            return "heat-4";
+          }}
+        />
+      )}
 
       <style>{`
         .react-calendar-heatmap text {
@@ -37,14 +51,14 @@ export default function HeatmapView({ values }) {
           ry: 3px;
         }
 
-        /* Light Mode – Primary scale */
+        /* Light Mode - Primary scale */
         rect.heat-0 { fill: #f3f4f6 !important; }
         rect.heat-1 { fill: #c4ded0 !important; }
         rect.heat-2 { fill: #9ac5b2 !important; }
         rect.heat-3 { fill: #4b8b74 !important; }
         rect.heat-4 { fill: #31594b !important; }
 
-        /* Dark Mode – Primary scale */
+        /* Dark Mode - Primary scale */
         html.dark .react-calendar-heatmap text { fill: #9ca3af; }
         html.dark rect.heat-0 { fill: #1f2937 !important; }
         html.dark rect.heat-1 { fill: #223b33 !important; }
