@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import ScheduleForm from "../Components/ScheduleForm";
 import TaskList from "../Components/TaskList";
@@ -13,6 +13,7 @@ import {
 } from "../utils/calcStats";
 
 export default function Home() {
+  const scheduleFormRef = useRef(null);
   const { profile } = useProfile();
   const { tasks, addTask, removeTask, markDone, logs } = useTasks();
 
@@ -59,7 +60,7 @@ export default function Home() {
       </header>
 
       {/* Main Schedule Form */}
-      <ScheduleForm addTask={addTask} />
+      <ScheduleForm ref={scheduleFormRef} addTask={addTask} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         {/* Today's Plan */}
@@ -77,6 +78,7 @@ export default function Home() {
             tasks={tasks}
             removeTask={(idx) => removeTask(idx, tasks[idx])}
             markDone={(idx) => markDone(idx, tasks[idx])}
+            onAddSession={() => scheduleFormRef.current?.focus()}
           />
         </div>
 
