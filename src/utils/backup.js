@@ -3,7 +3,7 @@ import {
   TASKS_STORAGE_KEY,
   isValidTaskId,
   migrateTaskState,
-  readStoredArray,
+  readStoredArrayWithStatus
 } from "./taskState.js";
 
 export const BACKUP_SCHEMA_VERSION = 1;
@@ -13,8 +13,62 @@ function isPlainObject(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-function isValidDateString(value) {
-  return typeof value === "string" && value.length > 0;
+//Date Validation Function
+export function isValidDateString(value) {
+  if (typeof value !== "string") return false;
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
+
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+// Helper Function for reading Backup Array
+function readBackupArray(storage, key) {
+  const result = readStoredArrayWithStatus(storage, key);
+
+  if (result.status === "unavailable") {
+    throw new Error(`Storage is unavailable for "${key}".`);
+  }
+
+  if (result.status === "invalid" || result.status === "corrupt") {
+    throw new Error(
+      `Cannot create backup: stored data for "${key}" is corrupted.`
+    );
+  }
+
+  if (result.status !== "ok" && result.status !== "missing") {
+    throw new Error(`Unable to read stored data for "${key}".`);
+  }
+
+  if (!Array.isArray(result.data)) {
+    throw new Error(`Invalid stored data for "${key}".`);
+  }
+
+  if (
+    !result.data.every(
+      (item) =>
+        item !== null &&
+        typeof item === "object" &&
+        !Array.isArray(item)
+    )
+  ) {
+    throw new Error(`Stored data for "${key}" contains invalid records.`);
+  }
+
+  return result.data;
 }
 
 function validateTasks(tasks) {
@@ -93,20 +147,33 @@ export function parseAndValidateBackup(text) {
 }
 
 export function createBackup(storage = typeof window !== "undefined" ? window.localStorage : undefined) {
-  const rawTasks = readStoredArray(storage, TASKS_STORAGE_KEY);
-  const rawLogs = readStoredArray(storage, LOGS_STORAGE_KEY);
-  const migrated = migrateTaskState(rawTasks, rawLogs);
+
+  if(!storage || typeof storage.getItem !== "function"){
+    throw new Error("Storage is unavailable.");
+  }
+  
+  const tasks = readBackupArray(storage,TASKS_STORAGE_KEY);
+  const logs = readBackupArray(storage,LOGS_STORAGE_KEY);
 
   let goals = [];
   try {
-    const raw = storage?.getItem(GOALS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) goals = parsed;
+    const rawGoals = storage?.getItem(GOALS_STORAGE_KEY);
+    if (rawGoals !== null) {
+      goals = JSON.parse(rawGoals);
+
+      if(!validateGoals(goals)){
+        throw new Error("Goals data contains invalid records");
+
+      }
     }
-  } catch {
-    goals = [];
+      
+  } catch(error) {
+    throw new Error(
+      `Cannot create Backup : ${error.message || "Goals data is corrupted"}`
+    )
   }
+
+  const migrated = migrateTaskState(tasks,logs);
 
   return {
     schemaVersion: BACKUP_SCHEMA_VERSION,
@@ -120,40 +187,63 @@ export function createBackup(storage = typeof window !== "undefined" ? window.lo
 }
 
 export function applyBackup(storage, backup) {
-  if (!storage || typeof storage.setItem !== "function") {
+  if (
+    !storage ||
+    typeof storage.setItem !== "function" ||
+    typeof storage.getItem !== "function" ||
+    typeof storage.removeItem !== "function"
+  ) {
     throw new Error("Local storage is unavailable.");
   }
 
   const entries = [
-    [TASKS_STORAGE_KEY, backup.data.tasks],
-    [LOGS_STORAGE_KEY, backup.data.logs],
-    [GOALS_STORAGE_KEY, backup.data.goals],
+    [TASKS_STORAGE_KEY, JSON.stringify(backup.data.tasks)],
+    [LOGS_STORAGE_KEY, JSON.stringify(backup.data.logs)],
+    [GOALS_STORAGE_KEY, JSON.stringify(backup.data.goals)],
   ];
-  const original = entries.map(([key]) => {
-    try {
-      return { key, exists: true, value: storage.getItem(key) };
-    } catch {
-      return { key, exists: false, value: null };
-    }
-  });
 
+  const originalValues = new Map();
+
+  // Read all existing values before modifying storage.
   try {
-    entries.forEach(([key, value]) => {
-      storage.setItem(key, JSON.stringify(value));
-    });
+    for (const [key] of entries) {
+      originalValues.set(key, storage.getItem(key));
+    }
   } catch {
-    original.forEach(({ key, exists, value }) => {
-      try {
-        if (exists && value !== null) storage.setItem(key, value);
-        else if (typeof storage.removeItem === "function") storage.removeItem(key);
-      } catch {
-        // Best-effort rollback for storage implementations that also fail writes.
-      }
-    });
-    throw new Error("Import failed. Existing data was preserved.");
+    throw new Error("Import cancelled: unable to read existing data.");
   }
 
-  return backup.data;
+  try {
+    for (const [key, value] of entries) {
+      storage.setItem(key, value);
+    }
+  } catch (writeError) {
+    const rollbackErrors = [];
+
+    for (const [key] of entries) {
+      try {
+        const originalValue = originalValues.get(key);
+
+        if (originalValue === null) {
+          storage.removeItem(key);
+        } else {
+          storage.setItem(key, originalValue);
+        }
+      } catch (rollbackError) {
+        rollbackErrors.push({ key, error: rollbackError });
+      }
+    }
+
+    if (rollbackErrors.length > 0) {
+      throw new Error(
+        "Import failed, and rollback was incomplete. Some existing data may have changed."
+      );
+    }
+
+    throw new Error(
+      `Import failed. Existing data was restored. ${writeError.message || ""}`
+    );
+  }
 }
 
 export function downloadBackup(storage = typeof window !== "undefined" ? window.localStorage : undefined) {
@@ -173,23 +263,22 @@ export function downloadBackup(storage = typeof window !== "undefined" ? window.
 }
 
 export async function importBackupFile(file, storage, replaceState) {
-  try{
-    if (!file) return false;
-    const text = await file.text();
-    const backup = parseAndValidateBackup(text);
+  if (!file) return false;
 
-    const confirmed = window.confirm(
-      "Replace all existing tasks, goals, and productivity logs with this backup?"
-    );
-    if (!confirmed) return false;
-
-    const imported = applyBackup(storage, backup);
-    replaceState(imported.tasks, imported.logs);
-    window.dispatchEvent(new Event("study-sphere-data-updated"));
-    window.alert("Study data imported successfully");
-    return true;
-  }catch(error){
-    window.alert(error.message || "Failed to import backup");
-    return false;
+  if (typeof replaceState !== "function") {
+    throw new Error("Invalid state replacement handler");
   }
+
+  const text = await file.text();
+  const imported = parseAndValidateBackup(text);
+
+  applyBackup(storage, imported);
+
+  replaceState(imported.data.tasks, imported.data.logs);
+
+  window.dispatchEvent(
+    new Event("study-sphere-data-updated")
+  );
+
+  return true;
 }

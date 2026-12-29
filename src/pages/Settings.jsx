@@ -13,26 +13,58 @@ export default function Settings() {
   const { replaceState } = useTasks();
 
   const handleExport = () => {
-    try {
-      downloadBackup(window.localStorage);
-      toast.success("Backup exported.");
-    } catch {
-      toast.error("Unable to export the backup.");
-    }
-  };
+  try {
+    downloadBackup(window.localStorage);
+    toast.success("Backup exported.");
+  } catch (error) {
+    toast.error(
+      error instanceof Error
+        ? error.message
+        : "Unable to export the backup."
+    );
+  }
+};
 
   const handleImportFile = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
+  const file = event.target.files?.[0];
+  event.target.value = "";
 
-    try {
-      const imported = await importBackupFile(file, window.localStorage, replaceState);
-      if (imported) toast.success("Backup imported successfully.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to import the backup.");
-    }
-  };
+  if (!file) return;
+
+  toast("Replace existing study data?", {
+    description:
+      "Importing this backup will replace your current tasks, goals and productivity logs.",
+    duration: Infinity,
+    action: {
+      label: "Replace",
+      onClick: async () => {
+        try {
+          const imported = await importBackupFile(
+            file,
+            window.localStorage,
+            replaceState
+          );
+
+          if (imported) {
+            toast.success("Backup imported successfully!");
+          }
+        } catch (error) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Unable to import the backup."
+          );
+        }
+      },
+    },
+    cancel: {
+      label: "Cancel",
+      onClick: () => {
+        toast.info("Import cancelled. Your existing data is unchanged.");
+      },
+    },
+  });
+};
 
   return (
     <div className="animate-in fade-in duration-500 max-w-5xl mx-auto pb-10">
