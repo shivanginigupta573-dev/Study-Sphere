@@ -26,6 +26,7 @@ export default function HeatmapView({ values = [] }) {
         startDate={startDate}
         endDate={endDate}
         values={activityValues}
+        gutterSize={4}
         showMonthLabels={true}
         showWeekdayLabels={true}
         classForValue={(value) => {
@@ -54,9 +55,12 @@ export default function HeatmapView({ values = [] }) {
         }
 
         .heatmap-view .react-calendar-heatmap rect {
-          rx: 2px;
-          ry: 2px;
-          transition: stroke 0.2s ease, opacity 0.2s ease;
+          rx: 3px;
+          ry: 3px;
+          stroke: transparent;
+          stroke-width: 1px;
+          transition: fill 0.2s ease, stroke 0.2s ease,
+                      opacity 0.2s ease;
         }
 
         .heatmap-view rect.heat-0 {
@@ -81,8 +85,9 @@ export default function HeatmapView({ values = [] }) {
 
         .heatmap-view .react-calendar-heatmap rect:hover {
           stroke: #1e40af;
-          stroke-width: 1.5px;
+          stroke-width: 2px;
           opacity: 0.85;
+          cursor: pointer;
         }
 
         html.dark .heatmap-view text {
@@ -107,6 +112,10 @@ export default function HeatmapView({ values = [] }) {
 
         html.dark .heatmap-view rect.heat-4 {
           fill: #60a5fa !important;
+        }
+
+        html.dark .heatmap-view rect:hover {
+          stroke: #93c5fd;
         }
       `}</style>
     </div>

@@ -113,13 +113,20 @@ export default function Home() {
                days studied this week
              </span>
              <div className="flex items-center gap-1">
-               Less
-               <div className="w-3 h-3 rounded bg-gray-100 dark:bg-gray-800 ml-1"></div>
-               <div className="w-3 h-3 rounded bg-primary-200 dark:bg-primary-900"></div>
-               <div className="w-3 h-3 rounded bg-primary-400 dark:bg-primary-700"></div>
-               <div className="w-3 h-3 rounded bg-primary-600 dark:bg-primary-500"></div>
-               <div className="w-3 h-3 rounded bg-primary-800 dark:bg-primary-300"></div>
-               <span className="ml-1">More</span>
+              
+<div className="flex items-center gap-1">
+  <span>Less</span>
+
+  <div className="w-3 h-3 rounded ml-1 bg-[#f1f5f9] dark:bg-[#1e293b]"></div>
+  <div className="w-3 h-3 rounded bg-[#dbeafe] dark:bg-[#1e3a5f]"></div>
+  <div className="w-3 h-3 rounded bg-[#93c5fd] dark:bg-[#1d4ed8]"></div>
+  <div className="w-3 h-3 rounded bg-[#3b82f6] dark:bg-[#2563eb]"></div>
+  <div className="w-3 h-3 rounded bg-[#1d4ed8] dark:bg-[#60a5fa]"></div>
+
+  <span className="ml-1">More</span>
+</div>
+
+              
              </div>
           </div>
         </div>
