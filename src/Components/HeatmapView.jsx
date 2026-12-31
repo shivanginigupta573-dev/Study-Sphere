@@ -1,22 +1,33 @@
+
 import ReactCalendarHeatmap from "react-calendar-heatmap";
 import "react-calendar-heatmap/dist/styles.css";
 import { getLocalStartOfDay } from "../utils/dateUtils";
 
-export default function HeatmapView({ values }) {
-  const endDate = getLocalStartOfDay();
-  const startDate = new Date(
-    endDate.getFullYear(),
-    endDate.getMonth(),
-    endDate.getDate() - 89
-  );
+export default function HeatmapView({ values = [] }) {
+  const today = getLocalStartOfDay();
+  const year = today.getFullYear();
+
+  const startDate = new Date(year, 0, 1);
+  const endDate = today;
+
+  const activityValues = values.filter((value) => {
+    const date = new Date(value.date);
+
+    return (
+      !Number.isNaN(date.getTime()) &&
+      date.getFullYear() === year &&
+      date <= today
+    );
+  });
 
   return (
-    <div className="w-full">
+    <div className="heatmap-view w-full overflow-x-auto">
       <ReactCalendarHeatmap
         startDate={startDate}
         endDate={endDate}
-        values={values}
-        showWeekdayLabels={false}
+        values={activityValues}
+        showMonthLabels={true}
+        showWeekdayLabels={true}
         classForValue={(value) => {
           if (!value || value.count === 0) return "heat-0";
           if (value.count <= 1) return "heat-1";
@@ -24,38 +35,78 @@ export default function HeatmapView({ values }) {
           if (value.count <= 3) return "heat-3";
           return "heat-4";
         }}
+        titleForValue={(value) =>
+          value
+            ? `${value.date}: ${value.count} activities`
+            : "No activity"
+        }
       />
 
       <style>{`
-        .react-calendar-heatmap text {
-          fill: #6b7280;
+        .heatmap-view .react-calendar-heatmap {
+          width: 100%;
+          min-width: 650px;
+        }
+
+        .heatmap-view .react-calendar-heatmap text {
+          fill: #64748b;
           font-size: 10px;
         }
 
-        .react-calendar-heatmap rect {
-          rx: 3px;
-          ry: 3px;
+        .heatmap-view .react-calendar-heatmap rect {
+          rx: 2px;
+          ry: 2px;
+          transition: stroke 0.2s ease, opacity 0.2s ease;
         }
 
-        /* Light Mode – Primary scale */
-        rect.heat-0 { fill: #f3f4f6 !important; }
-        rect.heat-1 { fill: #c4ded0 !important; }
-        rect.heat-2 { fill: #9ac5b2 !important; }
-        rect.heat-3 { fill: #4b8b74 !important; }
-        rect.heat-4 { fill: #31594b !important; }
+        .heatmap-view rect.heat-0 {
+          fill: #f1f5f9 !important;
+        }
 
-        /* Dark Mode – Primary scale */
-        html.dark .react-calendar-heatmap text { fill: #9ca3af; }
-        html.dark rect.heat-0 { fill: #1f2937 !important; }
-        html.dark rect.heat-1 { fill: #223b33 !important; }
-        html.dark rect.heat-2 { fill: #28473d !important; }
-        html.dark rect.heat-3 { fill: #3a6f5d !important; }
-        html.dark rect.heat-4 { fill: #6ca891 !important; }
+        .heatmap-view rect.heat-1 {
+          fill: #dbeafe !important;
+        }
 
-        .react-calendar-heatmap rect:hover {
-          stroke: #3a6f5d;
-          stroke-width: 1px;
-          transition: all 0.2s ease-in-out;
+        .heatmap-view rect.heat-2 {
+          fill: #93c5fd !important;
+        }
+
+        .heatmap-view rect.heat-3 {
+          fill: #3b82f6 !important;
+        }
+
+        .heatmap-view rect.heat-4 {
+          fill: #1d4ed8 !important;
+        }
+
+        .heatmap-view .react-calendar-heatmap rect:hover {
+          stroke: #1e40af;
+          stroke-width: 1.5px;
+          opacity: 0.85;
+        }
+
+        html.dark .heatmap-view text {
+          fill: #cbd5e1;
+        }
+
+        html.dark .heatmap-view rect.heat-0 {
+          fill: #1e293b !important;
+        }
+
+        html.dark .heatmap-view rect.heat-1 {
+          fill: #1e3a5f !important;
+        }
+
+        html.dark .heatmap-view rect.heat-2 {
+          fill: #1d4ed8 !important;
+        }
+
+        html.dark .heatmap-view rect.heat-3 {
+          fill: #2563eb !important;
+        }
+
+        html.dark .heatmap-view rect.heat-4 {
+          fill: #60a5fa !important;
         }
       `}</style>
     </div>
