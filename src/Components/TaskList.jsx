@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import PropTypes from "prop-types";
 import EmptyState from "./EmptyState";
@@ -9,7 +8,7 @@ import {
   Check,
   X,
   EllipsisVertical,
-  Plus
+  Plus,
 } from "lucide-react";
 
 const dotColors = [
@@ -35,8 +34,12 @@ function ConfirmDeleteModal({ onConfirm, onCancel }) {
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-semibold text-gray-900 dark:text-gray-100">Delete session</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">This action cannot be undone.</p>
+            <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+              Delete session
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              This action cannot be undone.
+            </p>
           </div>
         </div>
 
@@ -67,8 +70,18 @@ export default function TaskList({ tasks, removeTask, markDone, onAddSession }) 
       {tasks.length === 0 ? (
         <EmptyState
           icon={
-            <svg className="w-8 h-8 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14H4V6a1 1 0 011-1z" />
+            <svg
+              className="w-8 h-8 text-primary-600 dark:text-primary-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14H4V6a1 1 0 011-1z"
+              />
             </svg>
           }
           title="No sessions planned yet"
@@ -84,8 +97,12 @@ export default function TaskList({ tasks, removeTask, markDone, onAddSession }) 
               className="group flex items-center justify-between p-4 bg-gray-50/50 dark:bg-gray-800/30 rounded-xl border border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
             >
               <div className="flex items-center gap-4">
-                <div className={`w-3 h-3 rounded-full ${dotColors[i % dotColors.length]}`} />
-                <h4 className="font-semibold text-gray-800 dark:text-gray-200 text-sm">{t.subject}</h4>
+                <div
+                  className={`w-3 h-3 rounded-full ${dotColors[i % dotColors.length]}`}
+                />
+                <h4 className="font-semibold text-gray-800 dark:text-gray-200 text-sm">
+                  {t.subject}
+                </h4>
               </div>
 
               <div className="flex items-center gap-4">
@@ -94,7 +111,7 @@ export default function TaskList({ tasks, removeTask, markDone, onAddSession }) 
                   {t.minutes} min
                 </div>
 
-                <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                   <button
                     onClick={() => markDone(i)}
                     className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
@@ -114,7 +131,10 @@ export default function TaskList({ tasks, removeTask, markDone, onAddSession }) 
                   </button>
                 </div>
 
-                <div className="group-hover:hidden text-gray-400 px-1" aria-hidden="true">
+                <div
+                  className="group-hover:hidden text-gray-400 px-1"
+                  aria-hidden="true"
+                >
                   <EllipsisVertical className="w-5 h-5" />
                 </div>
               </div>
