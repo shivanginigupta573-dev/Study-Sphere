@@ -1,14 +1,49 @@
-import React from "react";
-import TimerWidget from "../Components/TimerWidget";
+import React, { useMemo } from "react";
 import { toast } from "sonner";
+import TimerWidget from "../Components/TimerWidget";
 import { useTasks } from "../contexts/TasksContext";
+import { useSubjects } from "../contexts/subjectContext";
+import {
+  STARTER_TIMER_SUBJECTS,
+  collectKnownSubjects,
+} from "../utils/subjectUtils";
 
 export default function Timer() {
   const { logSession } = useTasks();
+  const {
+    knownSubjects,
+    getTimingForSubject,
+    hasCustomTimingForSubject,
+    setTimingForSubject,
+    rememberSubject,
+    resolveSubject,
+  } = useSubjects();
+
+  const timerSubjects = useMemo(
+    () =>
+      collectKnownSubjects({
+        savedSubjects: knownSubjects,
+        extraSubjects: STARTER_TIMER_SUBJECTS,
+      }),
+    [knownSubjects]
+  );
 
   function onComplete(minutes, subject) {
-    logSession(subject, minutes);
-    toast.success(`Session logged: ${minutes} mins for ${subject}`);
+    const canonicalSubject = resolveSubject(subject);
+    rememberSubject(canonicalSubject);
+    logSession(canonicalSubject, minutes);
+    toast.success(`Session logged: ${minutes} mins for ${canonicalSubject}`);
+  }
+
+  function handleSaveSubjectTiming(subject, minutes) {
+    const canonicalSubject = resolveSubject(subject);
+    const result = setTimingForSubject(canonicalSubject, minutes);
+    if (result.error) {
+      toast.error(result.error);
+      return result;
+    }
+    toast.success(`Saved ${minutes} min default for ${canonicalSubject}.`);
+    return result;
   }
 
   return (
@@ -19,7 +54,13 @@ export default function Timer() {
         </h1>
       </header>
 
-      <TimerWidget onComplete={onComplete} />
+      <TimerWidget
+        onComplete={onComplete}
+        subjects={timerSubjects}
+        getTimingForSubject={getTimingForSubject}
+        hasCustomTimingForSubject={hasCustomTimingForSubject}
+        onSaveSubjectTiming={handleSaveSubjectTiming}
+      />
     </div>
   );
 }
