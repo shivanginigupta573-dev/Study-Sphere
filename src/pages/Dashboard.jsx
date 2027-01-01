@@ -85,15 +85,15 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-2 bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-500">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 min-w-0 bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-500">
           <h3 className="font-bold text-gray-800 dark:text-gray-200 mb-6">Activity Heatmap</h3>
           <HeatmapView values={heat} />
         </div>
 
-        <div className="bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:-translate-y-1 flex flex-col justify-center items-center transition-all duration-500">
-          <h3 className="font-bold text-gray-800 dark:text-gray-200 mb-6 self-start w-full">Subject Distribution</h3>
-          <div className="w-full max-w-[200px] flex-1 flex items-center justify-center">
+        <div className="min-w-0 bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:-translate-y-1 flex flex-col transition-all duration-500">
+          <h3 className="font-bold text-gray-800 dark:text-gray-200 mb-6 w-full">Subject Distribution</h3>
+          <div className="w-full min-w-0 flex-1 flex items-center justify-center">
             <DonutChart data={dist} />
           </div>
         </div>
