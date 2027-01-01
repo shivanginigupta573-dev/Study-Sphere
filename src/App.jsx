@@ -11,6 +11,8 @@ import NotFound from "./pages/NotFound";
 import Sidebar from "./Components/Sidebar";
 import Footer from "./Components/Footer";
 
+import { Toaster } from "sonner";
+
 function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -56,6 +58,9 @@ function App() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-primary-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-500 font-sans">
+
+      <Toaster position="top-right" richColors />
+      
       <div className="max-w-[1400px] mx-auto p-4 sm:p-6 md:p-8 flex flex-col md:flex-row gap-6 md:gap-8">
         <div className="hidden md:block">
           <Sidebar modalId="profileModalDesktop" />

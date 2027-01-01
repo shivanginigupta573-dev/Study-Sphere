@@ -128,6 +128,13 @@ export function TasksProvider({ children }) {
     []
   );
 
+  const replaceState = useCallback((tasks, logs) => {
+    dispatch({
+      type: "REPLACE_STATE",
+      payload: { tasks, logs },
+    });
+  }, []);
+
   const value = useMemo(
     () => ({
       tasks: state.tasks,
@@ -136,8 +143,9 @@ export function TasksProvider({ children }) {
       removeTask,
       markDone,
       logSession,
+      replaceState,
     }),
-    [state.tasks, state.logs, addTask, removeTask, markDone, logSession]
+    [state.tasks, state.logs, addTask, removeTask, markDone, logSession, replaceState]
   );
 
   return (
