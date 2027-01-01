@@ -34,9 +34,25 @@ export default function DonutChart({ data }) {
     ],
   };
 
+  const options = {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: {
+        position: "bottom",
+        labels: {
+          boxWidth: 12,
+          padding: 12,
+        },
+      },
+    },
+  };
+
   return (
-    <div className="p-4 rounded bg-white/40 dark:bg-gray-800/60 border dark:border-gray-700">
-      <Doughnut data={dataset} />
+    <div className="w-full min-w-0 p-4 rounded bg-white/40 dark:bg-gray-800/60 border dark:border-gray-700">
+      <div className="relative w-full max-w-[240px] mx-auto">
+        <Doughnut data={dataset} options={options} />
+      </div>
     </div>
   );
 }
