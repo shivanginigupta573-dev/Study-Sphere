@@ -5,26 +5,43 @@ import { getLocalStartOfDay } from "../utils/dateUtils";
 
 export default function HeatmapView({ values = [] }) {
   const today = getLocalStartOfDay();
-  const year = today.getFullYear();
 
-  const startDate = new Date(year, 0, 1);
-  const endDate = today;
+  // Show the latest 365 days instead of only the current calendar year.
+  const startDate = new Date(today);
+  startDate.setDate(startDate.getDate() - 364);
+
+  const parseLocalDate = (value) => {
+    if (typeof value !== "string") return new Date(value);
+
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+    if (match) {
+      const [, year, month, day] = match;
+      return new Date(Number(year), Number(month) - 1, Number(day));
+    }
+
+    return new Date(value);
+  };
 
   const activityValues = values.filter((value) => {
-    const date = new Date(value.date);
+    const date = parseLocalDate(value.date);
 
-    return (
-      !Number.isNaN(date.getTime()) &&
-      date.getFullYear() === year &&
-      date <= today
+    if (Number.isNaN(date.getTime())) return false;
+
+    const localDate = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate()
     );
+
+    return localDate >= startDate && localDate <= today;
   });
 
   return (
     <div className="heatmap-view w-full overflow-x-auto">
       <ReactCalendarHeatmap
         startDate={startDate}
-        endDate={endDate}
+        endDate={today}
         values={activityValues}
         gutterSize={4}
         showMonthLabels={true}
@@ -60,7 +77,7 @@ export default function HeatmapView({ values = [] }) {
           stroke: transparent;
           stroke-width: 1px;
           transition: fill 0.2s ease, stroke 0.2s ease,
-                      opacity 0.2s ease;
+            opacity 0.2s ease;
         }
 
         .heatmap-view rect.heat-0 {
