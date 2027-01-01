@@ -367,6 +367,13 @@ export function tasksReducer(state, action) {
       };
     }
 
+    case "REPLACE_STATE": {
+      return {
+        tasks: Array.isArray(action.payload?.tasks) ? action.payload.tasks : [],
+        logs: Array.isArray(action.payload?.logs) ? action.payload.logs : [],
+      };
+    }
+
     default:
       return state;
   }
