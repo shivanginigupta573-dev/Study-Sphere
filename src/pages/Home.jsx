@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import ScheduleForm from "../Components/ScheduleForm";
 import TaskList from "../Components/TaskList";
@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 export default function Home() {
+  const scheduleFormRef = useRef(null);
   const { profile } = useProfile();
   const { tasks, addTask, removeTask, markDone, logs } = useTasks();
 
@@ -69,7 +70,7 @@ export default function Home() {
       </header>
 
       {/* Main Schedule Form */}
-      <ScheduleForm addTask={addTask} />
+      <ScheduleForm ref={scheduleFormRef} addTask={addTask} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         {/* Today's Plan */}
@@ -87,6 +88,7 @@ export default function Home() {
             tasks={tasks}
             removeTask={(idx) => removeTask(idx, tasks[idx])}
             markDone={(idx) => markDone(idx, tasks[idx])}
+            onAddSession={() => scheduleFormRef.current?.focus()}
           />
         </div>
 
@@ -136,60 +138,88 @@ export default function Home() {
 
         {/* This Week Stats */}
         <div className="bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 relative">
-          <div className="flex justify-between items-center mb-6">
-            <h3 className="font-bold text-gray-800 dark:text-gray-200">This Week</h3>
-            <button className="text-primary-600 dark:text-primary-400 text-sm font-semibold hover:underline">View insights</button>
-          </div>
-
-          <div className="grid grid-cols-2 gap-6">
-            {/* Total Study Time */}
-            <div className="flex gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary-50 dark:bg-primary-900/40 flex items-center justify-center shrink-0">
-                <Clock className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+          {stats.totalMinutes === 0 ? (
+            <div className="flex flex-col items-center justify-center text-center py-8">
+              <div className="w-14 h-14 rounded-full bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center mb-4">
+                <Clock className="w-7 h-7 text-primary-600 dark:text-primary-400" />
               </div>
-              <div>
-                <p className="text-xs text-gray-500 font-semibold mb-1">Total Study Time</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{formatStudyDuration(stats.totalMinutes)}</p>
-                <p className={`text-xs font-medium mt-1 ${comparisonColorClass}`}>{comparison.text}</p>
-              </div>
+              <h3 className="font-bold text-gray-800 dark:text-gray-200">
+                No study activity this week
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 max-w-sm">
+                Complete a study session to see your weekly progress and insights here.
+              </p>
             </div>
+          ) : (
+            <>
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="font-bold text-gray-800 dark:text-gray-200">This Week</h3>
+                <button className="text-primary-600 dark:text-primary-400 text-sm font-semibold hover:underline">
+                  View insights
+                </button>
+              </div>
 
-            {/* Longest Session */}
-            <div className="flex gap-4">
-              <div className="w-10 h-10 rounded-full bg-yellow-50 dark:bg-yellow-900/40 flex items-center justify-center shrink-0">
-                 <Zap className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500 font-semibold mb-1">Longest Session</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{stats.longestSession} min</p>
-                <p className="text-xs text-gray-400 font-medium mt-1">Record</p>
-              </div>
-            </div>
+              <div className="grid grid-cols-2 gap-6">
+                {/* Total Study Time */}
+                <div className="flex gap-4">
+                  <div className="w-10 h-10 rounded-full bg-primary-50 dark:bg-primary-900/40 flex items-center justify-center shrink-0">
+                    <Clock className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 font-semibold mb-1">Total Study Time</p>
+                    <p className="text-xl font-bold text-gray-900 dark:text-gray-100">
+                      {formatStudyDuration(stats.totalMinutes)}
+                    </p>
+                    <p className={`text-xs font-medium mt-1 ${comparisonColorClass}`}>
+                      {comparison.text}
+                    </p>
+                  </div>
+                </div>
 
-            {/* Most Studied */}
-            <div className="flex gap-4">
-              <div className="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-900/40 flex items-center justify-center shrink-0">
-              <BookOpen className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500 font-semibold mb-1">Most Studied</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{stats.mostStudied}</p>
-                <p className="text-xs text-gray-400 font-medium mt-1">Focus subject</p>
-              </div>
-            </div>
+                {/* Longest Session */}
+                <div className="flex gap-4">
+                  <div className="w-10 h-10 rounded-full bg-yellow-50 dark:bg-yellow-900/40 flex items-center justify-center shrink-0">
+                    <Zap className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 font-semibold mb-1">Longest Session</p>
+                    <p className="text-xl font-bold text-gray-900 dark:text-gray-100">
+                      {stats.longestSession} min
+                    </p>
+                    <p className="text-xs text-gray-400 font-medium mt-1">Record</p>
+                  </div>
+                </div>
 
-            {/* Completed sessions */}
-            <div className="flex gap-4">
-              <div className="w-10 h-10 rounded-full bg-green-50 dark:bg-green-900/40 flex items-center justify-center shrink-0">
-              <ChartNoAxesColumn className="w-5 h-5 text-green-600 dark:text-green-400" />
+                {/* Most Studied */}
+                <div className="flex gap-4">
+                  <div className="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-900/40 flex items-center justify-center shrink-0">
+                    <BookOpen className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 font-semibold mb-1">Most Studied</p>
+                    <p className="text-xl font-bold text-gray-900 dark:text-gray-100">
+                      {stats.mostStudied}
+                    </p>
+                    <p className="text-xs text-gray-400 font-medium mt-1">Focus subject</p>
+                  </div>
+                </div>
+
+                {/* Completed Sessions */}
+                <div className="flex gap-4">
+                  <div className="w-10 h-10 rounded-full bg-green-50 dark:bg-green-900/40 flex items-center justify-center shrink-0">
+                    <ChartNoAxesColumn className="w-5 h-5 text-green-600 dark:text-green-400" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 font-semibold mb-1">Completed</p>
+                    <p className="text-xl font-bold text-gray-900 dark:text-gray-100">
+                      {stats.completedSessions} sessions
+                    </p>
+                    <p className="text-xs text-gray-400 font-medium mt-1">Keep going!</p>
+                  </div>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-gray-500 font-semibold mb-1">Completed</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{stats.completedSessions} sessions</p>
-                <p className="text-xs text-gray-400 font-medium mt-1">Keep going!</p>
-              </div>
-            </div>
-          </div>
+            </>
+          )}
         </div>
       </div>
 

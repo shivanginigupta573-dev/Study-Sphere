@@ -1,9 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useImperativeHandle, forwardRef } from "react";
 import PropTypes from "prop-types";
 import { Info, Clock } from "lucide-react";
 import { getTodayLocalDate } from "../utils/dateUtils";
 
-export default function ScheduleForm({ addTask }) {
+const ScheduleForm = forwardRef(function ScheduleForm({ addTask }, ref) {
+  const subjectInputRef = useRef(null);
+
+  useImperativeHandle(ref, () => ({
+    focus: () => subjectInputRef.current?.focus(),
+  }));
   const [subject, setSubject] = useState("");
   const [minutes, setMinutes] = useState(25);
   const [subjectError, setSubjectError] = useState("");
@@ -36,6 +41,7 @@ export default function ScheduleForm({ addTask }) {
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
         <div className="flex-1 w-full">
           <input 
+            ref={subjectInputRef}
             id="schedule-subject-input"
             value={subject} 
             onChange={handleSubjectChange} 
@@ -78,7 +84,8 @@ export default function ScheduleForm({ addTask }) {
       </div>
     </form>
   );
-}
+});
+export default ScheduleForm;
 
 ScheduleForm.propTypes = {
   addTask: PropTypes.func.isRequired,
