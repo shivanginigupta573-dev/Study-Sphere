@@ -1,13 +1,72 @@
-import React from "react";
+import React, { useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { useTheme } from "../contexts/ThemeContext";
+import { useTasks } from "../contexts/TasksContext";
 import useProfile from "../utils/useProfile";
-import { Home, Calendar, Timer, BarChart2, Target, Settings, ChevronRight, Moon, Sun } from "lucide-react";
+import { Home, Calendar, Timer, BarChart2, Target, Settings, ChevronRight, Moon, Sun, Download, Upload } from "lucide-react";
+import { toast } from "sonner";
+import { downloadBackup, importBackupFile } from "../utils/backup";
 
 export default function Sidebar({ onNavigate, modalId = "profileModal" }) {
   const { theme, setTheme } = useTheme();
   const { profile, setProfile } = useProfile();
+  const { replaceState } = useTasks();
+  const backupInputRef = useRef(null);
   const { name, college, avatar } = profile;
+
+  const handleExport = () => {
+    try {
+      downloadBackup(window.localStorage);
+      toast.success("Backup exported.");
+    } catch (error) {
+        toast.error(
+        error instanceof Error
+        ? error.message
+        : "Unable to export the backup."
+      );
+    }
+  };
+
+  const handleImportFile = async (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+
+  if (!file) return;
+
+  toast("Replace existing study data?", {
+    description:
+      "Importing this backup will replace your current tasks, goals and productivity logs.",
+    duration: Infinity,
+    action: {
+      label: "Replace",
+      onClick: async () => {
+        try {
+          const imported = await importBackupFile(
+            file,
+            window.localStorage,
+            replaceState
+          );
+
+          if (imported) {
+            toast.success("Backup imported successfully!");
+          }
+        } catch (error) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Unable to import the backup."
+          );
+        }
+      },
+    },
+    cancel: {
+      label: "Cancel",
+      onClick: () => {
+        toast.info("Import cancelled. Your existing data is unchanged.");
+      },
+    },
+  });
+};
 
   return (
     <aside className="w-64 flex flex-col transition-all duration-300 min-h-[90vh]">
@@ -51,6 +110,33 @@ export default function Sidebar({ onNavigate, modalId = "profileModal" }) {
         ))}
       </nav>
 
+      {/* BACKUP ACTIONS */}
+      <div className="grid grid-cols-2 gap-2 mb-6">
+        <button
+          type="button"
+          onClick={handleExport}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+        >
+          <Download className="h-4 w-4" />
+          Export
+        </button>
+        <button
+          type="button"
+          onClick={() => backupInputRef.current?.click()}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+        >
+          <Upload className="h-4 w-4" />
+          Import
+        </button>
+        <input
+          ref={backupInputRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={handleImportFile}
+        />
+      </div>
+
       {/* QUOTE CARD */}
       <div className="bg-[#FDF9F1] dark:bg-yellow-900/10 p-5 rounded-2xl mb-auto border border-yellow-100 dark:border-yellow-900/30">
         <p className="text-gray-700 dark:text-gray-300 font-medium text-sm leading-relaxed" style={{fontFamily: "'Caveat', 'Comic Sans MS', cursive"}}>
@@ -68,7 +154,7 @@ export default function Sidebar({ onNavigate, modalId = "profileModal" }) {
           type="button"
           aria-label={`Edit profile: ${name || "User"}`}
           aria-haspopup="dialog"
-          onClick={() => document.getElementById(modalId).showModal()}
+          onClick={() => document.getElementById(modalId)?.showModal()}
           className="w-full text-left flex items-center justify-between p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors border border-transparent hover:border-gray-200 dark:hover:border-gray-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
         >
           <div className="flex items-center gap-3">
