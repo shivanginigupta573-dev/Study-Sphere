@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import EmptyState from "./EmptyState";
 
@@ -20,12 +20,44 @@ const dotColors = [
 ];
 
 function ConfirmDeleteModal({ onConfirm, onCancel }) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const cancelRef = useRef(null);
+  const deleteRef = useRef(null);
+
+  // Focus the safe option on open, and return focus to the opener on close
+  useEffect(() => {
+    const opener = document.activeElement;
+    cancelRef.current?.focus();
+    return () => opener?.focus();
+  }, []);
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        onCancel();
+      } else if (event.key === "Tab") {
+        // Only two focusable controls, so Tab and Shift+Tab both swap between them
+        event.preventDefault();
+        const next = document.activeElement === cancelRef.current ? deleteRef : cancelRef;
+        next.current?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onCancel]);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm"
       onClick={onCancel}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
         className="bg-white dark:bg-[#111827] rounded-2xl p-6 shadow-xl border border-gray-100 dark:border-gray-800 max-w-sm w-full mx-4"
         onClick={(e) => e.stopPropagation()}
       >
@@ -34,10 +66,10 @@ function ConfirmDeleteModal({ onConfirm, onCancel }) {
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+            <h3 id={titleId} className="font-semibold text-gray-900 dark:text-gray-100">
               Delete session
             </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p id={descriptionId} className="text-sm text-gray-500 dark:text-gray-400">
               This action cannot be undone.
             </p>
           </div>
@@ -45,14 +77,16 @@ function ConfirmDeleteModal({ onConfirm, onCancel }) {
 
         <div className="flex gap-2 justify-end">
           <button
+            ref={cancelRef}
             onClick={onCancel}
-            className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
           >
             Cancel
           </button>
           <button
+            ref={deleteRef}
             onClick={onConfirm}
-            className="px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
           >
             Delete
           </button>
@@ -64,9 +98,10 @@ function ConfirmDeleteModal({ onConfirm, onCancel }) {
 
 export default function TaskList({ tasks, removeTask, markDone, onAddSession }) {
   const [deleteIndex, setDeleteIndex] = useState(null);
+  const listRef = useRef(null);
 
   return (
-    <div className="space-y-3">
+    <div ref={listRef} tabIndex={-1} className="space-y-3 focus:outline-hidden">
       {tasks.length === 0 ? (
         <EmptyState
           icon={
@@ -111,10 +146,10 @@ export default function TaskList({ tasks, removeTask, markDone, onAddSession }) 
                   {t.minutes} min
                 </div>
 
-                <div className="flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                <div className="flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
                   <button
                     onClick={() => markDone(i)}
-                    className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
+                    className="rounded-md text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
                     title="Mark Done"
                     aria-label={`Mark ${t.subject} as done`}
                   >
@@ -123,16 +158,16 @@ export default function TaskList({ tasks, removeTask, markDone, onAddSession }) 
 
                   <button
                     onClick={() => setDeleteIndex(i)}
-                    className="text-red-500 hover:text-red-600 dark:hover:text-red-400"
+                    className="rounded-md text-red-500 hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
                     title="Delete"
-                    aria-label={`Delete ${t.subject}`}
+                    aria-label={`Delete ${t.subject} session`}
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 <div
-                  className="group-hover:hidden text-gray-400 px-1"
+                  className="group-hover:hidden group-focus-within:hidden text-gray-400 px-1"
                   aria-hidden="true"
                 >
                   <EllipsisVertical className="w-5 h-5" />
@@ -156,6 +191,8 @@ export default function TaskList({ tasks, removeTask, markDone, onAddSession }) 
           onConfirm={() => {
             removeTask(deleteIndex);
             setDeleteIndex(null);
+            // The Delete button that opened the dialog is gone, so keep focus in the list
+            listRef.current?.focus();
           }}
           onCancel={() => setDeleteIndex(null)}
         />
