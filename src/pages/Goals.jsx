@@ -61,18 +61,22 @@ export default function Goals() {
       <div className="bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm mb-8">
         <h2 className="text-lg font-bold text-gray-800 dark:text-gray-200 mb-4">Set a New Goal</h2>
         <form onSubmit={handleAddGoal} className="flex flex-col sm:flex-row gap-4">
+          <label htmlFor="goal-title" className="sr-only">Goal title</label>
           <input
+            id="goal-title"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Finish Calculus Course"
             className="flex-1 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50"
           />
+          <label htmlFor="goal-target-date" className="sr-only">Target date</label>
           <input
+            id="goal-target-date"
             type="date"
             value={targetDate}
             onChange={(e) => setTargetDate(e.target.value)}
-            className="sm:w-48 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50"
+            className="dark:scheme-dark sm:w-48 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50"
           />
           <button
             type="submit"
@@ -104,7 +108,7 @@ export default function Goals() {
                 {activeGoals.map(goal => (
                   <li key={goal.id} className="p-4 flex items-center justify-between group hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
                     <div className="flex items-center gap-4 flex-1">
-                      <button onClick={() => toggleGoal(goal.id)} className="text-gray-300 hover:text-primary-500 transition-colors shrink-0">
+                      <button onClick={() => toggleGoal(goal.id)} aria-label={`Mark “${goal.title}” as done`} className="rounded-full text-gray-300 hover:text-primary-500 transition-colors shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                         <Circle className="w-6 h-6" />
                       </button>
                       <div>
@@ -112,7 +116,7 @@ export default function Goals() {
                         <p className="text-xs text-gray-500 mt-1">Target: {formatLocalDateDisplay(goal.targetDate)}</p>
                       </div>
                     </div>
-                    <button onClick={() => deleteGoal(goal.id)} className="text-gray-400 hover:text-red-500 p-2 opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100">
+                    <button onClick={() => deleteGoal(goal.id)} aria-label={`Delete goal “${goal.title}”`} className="rounded-lg text-gray-400 hover:text-red-500 p-2 opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                       <Trash2 className="w-5 h-5" />
                     </button>
                   </li>
@@ -131,7 +135,7 @@ export default function Goals() {
                 {completedGoals.map(goal => (
                   <li key={goal.id} className="p-4 flex items-center justify-between group">
                     <div className="flex items-center gap-4 flex-1">
-                      <button onClick={() => toggleGoal(goal.id)} className="text-primary-500 hover:text-gray-400 transition-colors shrink-0">
+                      <button onClick={() => toggleGoal(goal.id)} aria-label={`Mark “${goal.title}” as not done`} className="rounded-full text-primary-500 hover:text-gray-400 transition-colors shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                         <CheckCircle2 className="w-6 h-6" />
                       </button>
                       <div>
@@ -139,7 +143,7 @@ export default function Goals() {
                         <p className="text-xs text-gray-400 mt-1">Target: {formatLocalDateDisplay(goal.targetDate)}</p>
                       </div>
                     </div>
-                    <button onClick={() => deleteGoal(goal.id)} className="text-gray-400 hover:text-red-500 p-2 opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100">
+                    <button onClick={() => deleteGoal(goal.id)} aria-label={`Delete goal “${goal.title}”`} className="rounded-lg text-gray-400 hover:text-red-500 p-2 opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                       <Trash2 className="w-5 h-5" />
                     </button>
                   </li>
